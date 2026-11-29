@@ -294,7 +294,11 @@ def main():
     args = ap.parse_args()
     solo = {int(x) for x in args.solo.split(",") if x}
 
-    previo = {e["id"]: e for e in (leer_json("sueldos.json", {}) or {}).get("entidades", [])}
+    previo_json = leer_json("sueldos.json", {}) or {}
+    previo = {e["id"]: e for e in previo_json.get("entidades", [])}
+    # Entidades que no publicaron planilla en la última revisión completa: la mayoría de
+    # municipalidades. Solo se vuelven a consultar en la revisión completa del mes.
+    sin_planilla_previo = set(previo_json.get("sinPlanilla", []))
     hoy = ahora_lima()
     # Normalmente solo se bajan planillas de meses nuevos. El primer domingo de cada mes (o con
     # --completo) se vuelve a bajar todo, por si alguna entidad corrigió o completó su planilla.
@@ -322,6 +326,8 @@ def main():
         if solo and id_ent not in solo:
             return conservar(id_ent, nombre, grupo, dep, top)
         guardado = None if completo else leer_json(f"sueldos/{id_ent}.json")
+        if not completo and not guardado and id_ent in sin_planilla_previo:
+            return None  # no publicaba planilla; se revisa de nuevo en la revisión completa del mes
         periodo, personas = procesar(id_ent, nombre, hoy, meses, guardado)
         if not personas:
             return conservar(id_ent, nombre, grupo, dep, top)
@@ -332,7 +338,7 @@ def main():
         }, silencioso=True)
         return resumir(id_ent, nombre, grupo, periodo, personas, dep, top)
 
-    resumen, hechos = [], 0
+    resumen, hechos, sin_planilla = [], 0, set()
     with ThreadPoolExecutor(max_workers=args.hilos) as ex:
         futuros = {ex.submit(trabajo, t): t for t in tareas}
         for fu in as_completed(futuros):
@@ -344,6 +350,8 @@ def main():
                 r = None
             if r:
                 resumen.append(r)
+            else:
+                sin_planilla.add(futuros[fu][0])
             if hechos % 50 == 0:
                 print(f"  {hechos}/{len(tareas)} entidades revisadas, {len(resumen)} con planilla", flush=True)
 
@@ -354,6 +362,7 @@ def main():
         "actualizado": hoy.isoformat(timespec="minutes"),
         "fuente": "https://www.transparencia.gob.pe/",
         "entidades": resumen,
+        "sinPlanilla": sorted(sin_planilla),
     })
 
 

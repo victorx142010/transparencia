@@ -61,6 +61,6 @@ jobs:
             echo "Sin cambios."
           else
             git commit -m "Histórico del presupuesto actualizado $(TZ=America/Lima date +'%Y-%m-%d')"
-            git pull --rebase -X theirs origin main
+            git pull --rebase --autostash -X theirs origin main
             git push
           fi
