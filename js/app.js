@@ -327,7 +327,7 @@
   // Arma una imagen cuadrada con la cifra, el titular y la fuente, con la identidad del portal.
   // En el celular abre el menú de compartir del teléfono; si no se puede, descarga la imagen
   // y abre WhatsApp con el texto y el enlace.
-  const SITIO = "https://lupa-ciudadana-peru.vercel.app/";
+  const SITIO = "https://quipu-peru.vercel.app/";
   function lineas(g, texto, ancho) {
     const out = []; let l = "";
     for (const p of texto.split(" ")) { const t = l ? l + " " + p : p; if (g.measureText(t).width > ancho && l) { out.push(l); l = p; } else l = t; }
@@ -346,7 +346,7 @@
     g.fillRect(72, 140, S - 144, 3); g.fillRect(72, 148, S - 144, 1);
     g.fillRect(72, S - 140, S - 144, 1);
     g.textBaseline = "alphabetic";
-    g.font = `600 46px ${serif}`; g.fillText("Lupa Ciudadana", 72, 112);
+    g.font = `600 46px ${serif}`; g.fillText("Quipu", 72, 112);
     g.font = `600 24px ${sans}`; g.fillStyle = rojo;
     g.fillText((TEMA_IMPORTANTE[d.tema] || "").toUpperCase(), 72, 210);
     // Cifra grande
@@ -370,11 +370,11 @@
     boton.disabled = true;
     try {
       const blob = await imagenTitular(d);
-      const archivo = new File([blob], "lupa-ciudadana.png", { type: "image/png" });
+      const archivo = new File([blob], "quipu.png", { type: "image/png" });
       if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
         await navigator.share({ files: [archivo], text: texto });
       } else {
-        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "lupa-ciudadana.png"; a.click();
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "quipu.png"; a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 4000);
         window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank", "noopener");
       }
@@ -733,7 +733,7 @@
     ].map(kpiHTML).join("");
     const maxC = OBRAS.porCausal.length ? OBRAS.porCausal[0][1] : 1;
     // Las causas en palabras simples (el texto original queda al pasar el cursor)
-    const CAUSA_SIMPLE = [[/recursos financieros|liquidez/i, "Falta de plata"], [/incumplimiento de contrato/i, "La empresa no cumplió el contrato"],
+    const CAUSA_SIMPLE = [[/recursos financieros|liquidez/i, "Falta de dinero"], [/incumplimiento de contrato/i, "La empresa no cumplió el contrato"],
       [/discrepancias|controversias|arbitraje/i, "Pleitos y arbitrajes"], [/expediente t[eé]cnico/i, "El expediente técnico tenía errores"],
       [/abandono/i, "La empresa abandonó la obra"], [/^otros$/i, "Otras causas"]];
     const simple = (c) => (CAUSA_SIMPLE.find(([re]) => re.test(c)) || [, c])[1];
@@ -2070,9 +2070,9 @@
         <a class="boton boton--secundario boton--chico" href="#contratos?q=${encodeURIComponent(muni[1])}">Sus contratos</a>` : ""}
         ${sueldo ? `<a class="boton boton--secundario boton--chico" href="#sueldos?ent=${sueldo.id}">Sueldos de su personal</a>` : ""}
       </div>
-      <details class="seccion-plegable"><summary>De dónde viene la plata y programas sociales</summary>
+      <details class="seccion-plegable"><summary>De dónde viene el dinero y programas sociales</summary>
       <div class="dos-col dos-col--plano">
-        <div><h3 class="exp-sub">¿De dónde viene la plata de la municipalidad?</h3>
+        <div><h3 class="exp-sub">¿De dónde viene el dinero de la municipalidad?</h3>
           ${rub.length ? `<div class="barras">${rub.map(([n, p, d]) => filaSimple(bonito(n), p, maxR, `${corto(p / M)} · ${pct(p, rub.reduce((a, r) => a + r[1], 0))}`)).join("")}</div>
           <p class="ayuda">"Canon y sobrecanon" es parte de lo que pagan las mineras y petroleras; FONCOMUN es un fondo que reparte el Estado a todas las municipalidades.</p>` : '<p class="vacio">Sin datos de fuentes.</p>'}</div>
         <div><h3 class="exp-sub">Programas sociales en el distrito</h3>
@@ -2096,7 +2096,7 @@
   // Cada entrada: [sección, nombre, pestaña opcional]. Las pestañas valiosas tienen su propia entrada.
   const GRUPOS = {
     zona: ["Mi distrito", [["distrito", "Mapa y ficha de tu distrito"], ["entidades", "Hospitales, UGEL y otras entidades"], ["programas", "Programas sociales"]]],
-    plata: ["La plata del Estado", [["gastos", "En qué se gasta"], ["ingresos", "Impuestos"], ["contratos", "Contratos"], ["contratos", "Señales de alerta", "alertas"], ["obras", "Obras paralizadas"], ["control", "Auditorías"], ["gastos", "Qué compra el Estado", "partidas"], ["deuda", "Deuda"], ["gastos", "Años anteriores", "historia"], ["mi-impuesto", "Cuánto aportas tú"]]],
+    plata: ["El dinero del Estado", [["gastos", "En qué se gasta"], ["ingresos", "Impuestos"], ["contratos", "Contratos"], ["contratos", "Señales de alerta", "alertas"], ["obras", "Obras paralizadas"], ["control", "Auditorías"], ["gastos", "Qué compra el Estado", "partidas"], ["deuda", "Deuda"], ["gastos", "Años anteriores", "historia"], ["mi-impuesto", "Cuánto aportas tú"]]],
     autoridades: ["Las autoridades", [["sueldos", "Sueldos"], ["congreso", "Asistencia al Congreso"], ["congreso", "Cómo votan", "votos"], ["congreso", "Bancadas", "bancadas"], ["viajes", "Viajes"], ["leyes", "Proyectos de ley"], ["visitas", "Visitas a Palacio"]]]
   };
   const GRUPO_DE = { inicio: "inicio", fuentes: "fuentes" };
@@ -2294,7 +2294,7 @@
       const r = await fetch("https://api.web3forms.com/submit", {
         method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
-          access_key: WEB3FORMS_CLAVE, subject: "Lupa Ciudadana: reporte de error", from_name: "Lupa Ciudadana",
+          access_key: WEB3FORMS_CLAVE, subject: "Quipu: reporte de error", from_name: "Quipu",
           pagina: f.pagina.value, mensaje: f.mensaje.value, email: f.email.value || undefined, botcheck: f.botcheck.checked
         })
       });

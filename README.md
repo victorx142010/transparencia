@@ -1,6 +1,10 @@
-# Lupa Ciudadana
+# Quipu
 
-*El Estado, visto de cerca.*
+*Las cuentas del Estado peruano, nudo por nudo.*
+
+El nombre viene del quipu, las cuerdas con nudos con las que el Estado inca llevaba sus cuentas (tributos, depósitos, población). Este portal hace lo mismo con el Estado de hoy, con cada cifra enlazada a su fuente oficial.
+
+Sitio: https://quipu-peru.vercel.app/
 
 Portal ciudadano para entender en simple cuánto recauda el Estado peruano, en qué lo gasta, cuánto ganan sus autoridades, si los congresistas van a trabajar y quién visita Palacio de Gobierno.
 

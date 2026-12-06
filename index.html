@@ -3,19 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lupa Ciudadana · El Estado, visto de cerca</title>
+  <title>Quipu · Las cuentas del Estado peruano, nudo por nudo</title>
   <meta name="description" content="Portal ciudadano para entender cuánto recauda el Estado peruano, en qué lo gasta y cuánto ganan sus autoridades. En lenguaje simple.">
   <meta name="theme-color" id="meta-tema" content="#f3efe6">
   <!-- Vista previa al compartir el enlace (WhatsApp, Facebook, X) -->
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Lupa Ciudadana">
-  <meta property="og:title" content="Lupa Ciudadana · El Estado, visto de cerca">
+  <meta property="og:site_name" content="Quipu">
+  <meta property="og:title" content="Quipu · Las cuentas del Estado peruano, nudo por nudo">
   <meta property="og:description" content="Impuestos, gastos, contratos, sueldos, obras y leyes del Estado peruano, explicados en simple y con la fuente oficial.">
-  <meta property="og:url" content="https://lupa-ciudadana-peru.vercel.app/">
-  <meta property="og:image" content="https://lupa-ciudadana-peru.vercel.app/img/vista-previa.png?v=2">
+  <meta property="og:url" content="https://quipu-peru.vercel.app/">
+  <meta property="og:image" content="https://quipu-peru.vercel.app/img/vista-previa.png?v=3">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Lupa Ciudadana: lo que el Estado hace con el dinero de todos, con su fuente al lado.">
+  <meta property="og:image:alt" content="Quipu: lo que el Estado hace con el dinero de todos, con su fuente al lado.">
   <meta property="og:locale" content="es_PE">
   <meta name="twitter:card" content="summary_large_image">
   <script>
@@ -28,11 +28,11 @@
       document.getElementById("meta-tema").content = t === "dark" ? "#151412" : "#f3efe6";
     })();
   </script>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='14' cy='14' r='9' fill='none' stroke='%231b1a17' stroke-width='3.5'/><path d='M21 21l7 7' stroke='%231b1a17' stroke-width='4' stroke-linecap='round'/><text x='14' y='18.5' font-size='11' font-family='Arial' font-weight='700' text-anchor='middle' fill='%23a3241b'>S/</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M3 6h26' stroke='%231b1a17' stroke-width='3' stroke-linecap='round'/><path d='M7 6v20M13 6v23M19 6v17M25 6v21' stroke='%231b1a17' stroke-width='2'/><circle cx='7' cy='13' r='2.6' fill='%23a3241b'/><circle cx='13' cy='18' r='2.6' fill='%23a3241b'/><circle cx='13' cy='24' r='2.6' fill='%23a3241b'/><circle cx='19' cy='12' r='2.6' fill='%23a3241b'/><circle cx='25' cy='16' r='2.6' fill='%23a3241b'/><circle cx='25' cy='22' r='2.6' fill='%23a3241b'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Public+Sans:wght@400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=202612070200">
+  <link rel="stylesheet" href="css/styles.css?v=202612070300">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-inicio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol><symbol id="i-dinero" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></symbol><symbol id="i-zona" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.4a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.6" r="2.5"/></symbol><symbol id="i-vigila" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-poder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5z"/><path d="M5.5 10v7.5M10 10v7.5M14 10v7.5M18.5 10v7.5"/><path d="M3 20.5h18"/></symbol><symbol id="i-fuentes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.5c3-1 6-1 9.5 1 3.5-2 6.5-2 9.5-1v13c-3-1-6-1-9.5 1-3.5-2-6.5-2-9.5-1z"/><path d="M12 6.5v13"/></symbol><symbol id="i-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol><symbol id="i-luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol><symbol id="i-compartir" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></g></symbol><symbol id="i-buscar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol></svg>
@@ -41,9 +41,9 @@
   <header class="cabecera">
     <div class="franja" aria-hidden="true"></div>
     <div class="contenedor cabecera__fila">
-      <a href="#inicio" class="marca" aria-label="Lupa Ciudadana, ir al inicio">
-        <svg class="marca__logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="14" cy="14" r="9" fill="none" stroke="currentColor" stroke-width="3"/><path d="M21 21l7 7" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><text x="14" y="18" font-size="10" font-weight="700" text-anchor="middle" fill="var(--rojo)">S/</text></svg>
-        <span class="marca__texto">Lupa <span>Ciudadana</span></span>
+      <a href="#inicio" class="marca" aria-label="Quipu, ir al inicio">
+        <svg class="marca__logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 6h26" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M7 6v20M13 6v23M19 6v17M25 6v21" stroke="currentColor" stroke-width="2"/><g fill="var(--rojo)"><circle cx="7" cy="13" r="2.6"/><circle cx="13" cy="18" r="2.6"/><circle cx="13" cy="24" r="2.6"/><circle cx="19" cy="12" r="2.6"/><circle cx="25" cy="16" r="2.6"/><circle cx="25" cy="22" r="2.6"/></g></svg>
+        <span class="marca__texto">Quipu</span>
       </a>
       <span class="chip-act" id="chip-act" hidden></span>
       <a class="cab-enlace solo-movil" href="#fuentes" aria-label="Fuentes"><svg class="ico" aria-hidden="true"><use href="#i-fuentes"/></svg></a>
@@ -54,7 +54,7 @@
       <div class="contenedor nav__fila">
         <a href="#inicio" class="nav__item nav__item--inicio" data-grupo-link="inicio"><span class="nav__ico"><svg class="ico" aria-hidden="true"><use href="#i-inicio"/></svg></span><span class="nav__txt">Inicio</span></a>
         <a href="#distrito" class="nav__item" data-grupo-link="zona"><span class="nav__ico"><svg class="ico" aria-hidden="true"><use href="#i-zona"/></svg></span><span class="nav__txt">Mi distrito</span></a>
-        <a href="#gastos" class="nav__item" data-grupo-link="plata"><span class="nav__ico"><svg class="ico" aria-hidden="true"><use href="#i-dinero"/></svg></span><span class="nav__txt">La plata</span></a>
+        <a href="#gastos" class="nav__item" data-grupo-link="plata"><span class="nav__ico"><svg class="ico" aria-hidden="true"><use href="#i-dinero"/></svg></span><span class="nav__txt">El dinero</span></a>
         <a href="#sueldos" class="nav__item" data-grupo-link="autoridades"><span class="nav__ico"><svg class="ico" aria-hidden="true"><use href="#i-poder"/></svg></span><span class="nav__txt">Autoridades</span></a>
         <a href="#fuentes" class="nav__item nav__item--fuentes" data-grupo-link="fuentes"><span class="nav__ico"><svg class="ico" aria-hidden="true"><use href="#i-fuentes"/></svg></span><span class="nav__txt">Fuentes</span></a>
       </div>
@@ -89,7 +89,7 @@
         </a>
         <a class="puerta" href="#gastos">
           <span class="puerta__n" aria-hidden="true">02</span>
-          <span class="puerta__t">La plata del Estado</span>
+          <span class="puerta__t">El dinero del Estado</span>
           <span class="puerta__d">Cuánto entra en impuestos, en qué se gasta y a qué empresas se le paga.</span>
           <span class="puerta__dato" data-puerta="plata"></span>
         </a>
@@ -118,7 +118,7 @@
             <a href="#programas"><span>Programas sociales</span><small data-dato="programas"></small></a>
           </div>
           <div class="grupo">
-            <a class="grupo__cab" href="#gastos"><b class="grupo__t">La plata del Estado</b></a>
+            <a class="grupo__cab" href="#gastos"><b class="grupo__t">El dinero del Estado</b></a>
             <a href="#ingresos"><span>Cuánto se recauda en impuestos</span><small data-dato="ingresos"></small></a>
             <a href="#gastos"><span>En qué se gasta</span><small data-dato="gastos"></small></a>
             <a href="#gastos?t=partidas"><span>Qué compra el Estado</span><small data-dato="partidas"></small></a>
@@ -244,7 +244,7 @@
       <div data-panel="gastos:historia" id="panel-gastos-historia" role="tabpanel" aria-labelledby="tab-gastos-historia" hidden>
       <div class="tarjeta">
         <h2>¿Cómo ha cambiado el gasto año a año?</h2>
-        <p class="ayuda">Presupuesto final (PIM) y lo que realmente se gastó (devengado) cada año. La diferencia es plata que no se llegó a usar.</p>
+        <p class="ayuda">Presupuesto final (PIM) y lo que realmente se gastó (devengado) cada año. La diferencia es dinero que no se llegó a usar.</p>
         <div id="historia-anios" class="columnas columnas--anios" role="img"></div>
         <div class="kpis kpis--3" id="historia-kpis"></div>
       </div>
@@ -565,7 +565,7 @@
     <!-- ===================== TU DISTRITO ===================== -->
     <section id="distrito" class="vista" aria-labelledby="t-distrito" hidden>
       <h1 id="t-distrito">Tu distrito</h1>
-      <p class="intro">Elige tu distrito en el mapa o búscalo por nombre. Verás cuánto recibe y gasta su municipalidad, de dónde viene esa plata (canon, FONCOMUN, impuestos…), sus obras, auditorías, contratos y programas sociales.</p>
+      <p class="intro">Elige tu distrito en el mapa o búscalo por nombre. Verás cuánto recibe y gasta su municipalidad, de dónde viene ese dinero (canon, FONCOMUN, impuestos…), sus obras, auditorías, contratos y programas sociales.</p>
       <p class="ayuda">¿Buscas un hospital, una UGEL, un gobierno regional o un ministerio? <a href="#entidades">Buscar otra entidad →</a></p>
       <div class="tarjeta">
         <div class="filtros">
@@ -755,6 +755,11 @@
     <!-- ===================== FUENTES ===================== -->
     <section id="fuentes" class="vista" aria-labelledby="t-fuentes" hidden>
       <h1 id="t-fuentes">Fuentes y cómo leer este portal</h1>
+      <div class="tarjeta porque-quipu">
+        <h2>¿Por qué se llama Quipu?</h2>
+        <p>El quipu era un conjunto de cuerdas con nudos que usaba el Estado inca para llevar sus cuentas: cuánto se tributaba, qué había en cada depósito, cuánta gente vivía en cada lugar. La posición y la forma de cada nudo marcaban unidades, decenas y centenas; el color y el orden de cada cuerda decían de qué era la cifra. Lo leían y guardaban los <em>quipucamayoc</em>, encargados de que las cuentas fueran exactas.</p>
+        <p>Este portal toma la misma idea para el Estado de hoy: juntar en un solo lugar las cuentas públicas (impuestos, gastos, contratos, sueldos, obras), cada una con su fuente oficial, para que cualquiera pueda revisarlas.</p>
+      </div>
       <div class="tarjeta">
         <h2>Etiquetas de confianza</h2>
         <p><span class="sello sello--oficial">Oficial</span> La cifra viene de una norma o comunicado oficial (con enlace).</p>
@@ -815,8 +820,9 @@
     <canvas class="andes" id="andes" aria-hidden="true"></canvas>
     <div class="contenedor pie__grid">
       <div>
-        <p class="pie__marca">Lupa <span>Ciudadana</span></p>
-        <p class="pie__lema">El Estado, visto de cerca.</p>
+        <p class="pie__marca">Quipu</p>
+        <p class="pie__lema">Las cuentas del Estado, nudo por nudo.</p>
+        <p class="pie__porque"><strong>¿Por qué Quipu?</strong> Con quipus, cuerdas de nudos, el Estado inca llevaba sus cuentas: tributos, depósitos y población. Cada nudo era una cifra y cada cuerda decía de qué era. Este portal hace lo mismo con el Estado de hoy: anota cuánto entra, en qué se gasta y quién decide, con la fuente al lado.</p>
         <p>Una iniciativa ciudadana independiente. <strong>No es una página oficial del Estado peruano</strong> ni pertenece a ningún partido o empresa.</p>
       </div>
       <div>
@@ -839,9 +845,9 @@
     </div>
   </footer>
 
-  <script defer src="js/datos.js?v=202612070200"></script>
-  <script defer src="js/arbol.js?v=202612070200"></script>
-  <script defer src="js/app.js?v=202612070200"></script>
-  <script defer src="js/andes.js?v=202612070200"></script>
+  <script defer src="js/datos.js?v=202612070300"></script>
+  <script defer src="js/arbol.js?v=202612070300"></script>
+  <script defer src="js/app.js?v=202612070300"></script>
+  <script defer src="js/andes.js?v=202612070300"></script>
 </body>
 </html>
