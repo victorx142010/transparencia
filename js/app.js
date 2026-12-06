@@ -416,10 +416,9 @@
   // ---------- INGRESOS ----------
   function pintarIngresos() {
     const ac = ING.acumulado;
-    $("#ingresos-intro").innerHTML =
-      `En <strong>${ING.anio}</strong> el Estado recaudó <strong>${millones(ING.totalNeto)}</strong> en impuestos ` +
-      `(ya restadas las devoluciones)${ING.crecimiento != null ? `, ${nf1.format(ING.crecimiento)}% más que el año anterior` : ""}. ${sello(ING.oficial ? "oficial" : "estimado")}` +
-      (ac ? ` En ${ac.anio}, de enero a ${MESES_LARGO[ac.hastaMes - 1]}, ya van <strong>${millones(ac.total)}</strong>.` : "");
+    const anual = `En ${ING.anio} el Estado recaudó ${millones(ING.totalNeto)} en impuestos (ya restadas las devoluciones)${ING.crecimiento != null ? `, ${nf1.format(ING.crecimiento)}% más que el año anterior` : ""}.`;
+    if (ac) respuesta("ingresos", `De enero a ${MESES_LARGO[ac.hastaMes - 1]} de ${ac.anio}, el Estado recaudó <strong>${millones(ac.total)}</strong> en impuestos: ${soles((ac.total * 1e6) / D.poblacion)} por cada peruano. ${sello(ING.oficial ? "oficial" : "estimado")}`, anual);
+    else respuesta("ingresos", `En ${ING.anio} el Estado recaudó <strong>${millones(ING.totalNeto)}</strong> en impuestos. ${sello(ING.oficial ? "oficial" : "estimado")}`, anual);
     if (ac) {
       const ultimo = ING.meses[ING.meses.length - 1];
       $("#ingresos-kpis").innerHTML = [
@@ -470,9 +469,9 @@
 
   function pintarGastos() {
     const corte = PR.corte ? ` Datos al ${PR.corte.toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric" })}.` : "";
-    $("#gastos-intro").innerHTML = PR.pim
-      ? `Para <strong>${PR.anio}</strong> el Congreso aprobó <strong>${millones(PR.pia)}</strong>. Durante el año el presupuesto se amplió a <strong>${millones(PR.pim)}</strong> y ya se gastó <strong>${millones(PR.dev)}</strong>.${corte} ${sello("oficial")}`
-      : `Para <strong>${PR.anio}</strong> el Congreso aprobó un presupuesto de <strong>${millones(PR.pia)}</strong>. ${sello("oficial")}`;
+    if (PR.pim) respuesta("gastos", `En ${PR.anio} el Estado tiene <strong>${millones(PR.pim)}</strong> para gastar y ya usó <strong>${pct(PR.dev, PR.pim)}</strong>. ${sello("oficial")}`,
+      `El Congreso aprobó ${millones(PR.pia)} al inicio del año; durante el año el presupuesto se amplió a ${millones(PR.pim)} y ya se gastó ${millones(PR.dev)}.${corte} «Gastado» quiere decir devengado: el bien o la obra ya se recibió.`);
+    else respuesta("gastos", `Para ${PR.anio} el Congreso aprobó un presupuesto de <strong>${millones(PR.pia)}</strong>. ${sello("oficial")}`);
     $("#gastos-fuente").innerHTML = `Fuente: ${enlace(PR.fuente)}${PR.oficial ? " — se actualiza automáticamente tres veces por semana." : ""}`;
 
     if (PR.pim) {
@@ -725,7 +724,8 @@
   function pintarObras() {
     if (!OBRAS) { $("#lista-obras").innerHTML = '<p class="vacio">Aún no hay datos de obras paralizadas.</p>'; return; }
     const M = 1e6;
-    $("#obras-intro").innerHTML = `Según el <a href="${esc(OBRAS.fuente)}" target="_blank" rel="noopener">${esc(OBRAS.informe)}</a> de la Contraloría, hay <strong>${nf0.format(OBRAS.total)} obras públicas paralizadas</strong>. Son obras que empezaron y se detuvieron: colegios, pistas, sistemas de agua, hospitales…`;
+    respuesta("obras", `<strong>${nf0.format(OBRAS.total)} obras públicas</strong> están paralizadas. Terminarlas cuesta <strong>${millones(OBRAS.saldoObras / 1e6)}</strong>, unos ${soles(OBRAS.saldoObras / D.poblacion)} por cada peruano.`,
+      `Datos del <a href="${esc(OBRAS.fuente)}" target="_blank" rel="noopener">${esc(OBRAS.informe)}</a> de la Contraloría. Son obras que empezaron y se detuvieron: colegios, pistas, sistemas de agua, hospitales…`);
     const locales = (OBRAS.porNivel.find((x) => /LOCAL/.test(x[0])) || [0, 0])[1];
     $("#obras-kpis").innerHTML = [
       ["Obras paralizadas", nf0.format(OBRAS.total), `${pct(locales, OBRAS.total)} son de municipalidades`],
@@ -734,7 +734,12 @@
       ["Avanzadas más de la mitad", nf0.format(OBRAS.obras.filter((o) => o.avance > 50).length), "obras que se quedaron a medio camino o más"]
     ].map(kpiHTML).join("");
     const maxC = OBRAS.porCausal.length ? OBRAS.porCausal[0][1] : 1;
-    $("#obras-causas").innerHTML = OBRAS.porCausal.slice(0, 8).map(([c, n]) => filaSimple(c, n, maxC, nf0.format(n))).join("");
+    // Las causas en palabras simples (el texto original queda al pasar el cursor)
+    const CAUSA_SIMPLE = [[/recursos financieros|liquidez/i, "Falta de plata"], [/incumplimiento de contrato/i, "La empresa no cumplió el contrato"],
+      [/discrepancias|controversias|arbitraje/i, "Pleitos y arbitrajes"], [/expediente t[eé]cnico/i, "El expediente técnico tenía errores"],
+      [/abandono/i, "La empresa abandonó la obra"], [/^otros$/i, "Otras causas"]];
+    const simple = (c) => (CAUSA_SIMPLE.find(([re]) => re.test(c)) || [, c])[1];
+    $("#obras-causas").innerHTML = OBRAS.porCausal.slice(0, 6).map(([c, n]) => filaSimple(simple(c), n, maxC, nf0.format(n))).join("");
     const maxD = OBRAS.porDepartamento.length ? OBRAS.porDepartamento[0][1] : 1;
     $("#obras-deps").innerHTML = corta(OBRAS.porDepartamento.slice(0, 12).map(([c, n]) => filaSimple(propio(c), n, maxD, nf0.format(n))), 8);
     $("#obras-dep").innerHTML = '<option value="">Todos</option>' + OBRAS.porDepartamento.map(([d, n]) => `<option value="${esc(d)}">${esc(propio(d))} (${n})</option>`).join("");
@@ -967,7 +972,8 @@
   }
   function pintarContratos() {
     if (!CON) { $("#con-lista").innerHTML = '<p class="vacio">Aún no hay datos de contratos.</p>'; return; }
-    $("#con-intro").innerHTML = `En <strong>${CON.anio}</strong> las entidades públicas entregaron <strong>${pl(CON.total, "contrato")}</strong> por <strong>${millones(CON.monto / 1e6)}</strong> mediante procesos registrados en el SEACE (licitaciones, concursos, adjudicaciones simplificadas…). No incluye compras pequeñas de menos de 8 UIT.`;
+    respuesta("contratos", `En ${CON.anio} el Estado entregó <strong>${pl(CON.total, "contrato")}</strong> por <strong>${millones(CON.monto / 1e6)}</strong>.`,
+      "Son los procesos registrados en el SEACE (licitaciones, concursos, adjudicaciones simplificadas…). No incluye compras pequeñas de menos de 8 UIT.");
     const cat = Object.fromEntries(CON.porCategoria);
     $("#con-kpis").innerHTML = [
       ["Monto total", millones(CON.monto / 1e6), pl(CON.total, "contrato")],
@@ -1211,7 +1217,8 @@
       return;
     }
     const titular = VIS.titular ? VIS.titular.toLowerCase().replace(/\b\p{L}/gu, (c) => c.toUpperCase()) : "la Presidencia";
-    $("#visitas-intro").innerHTML = `Registro oficial de visitas al Despacho Presidencial desde el <strong>${fechaLarga(VIS.desde)}</strong>: quién entra, a quién visita, para qué y cuánto tiempo se queda. Las reuniones con la Presidencia de la República figuran a nombre de <strong>${esc(titular)}</strong>.`;
+    respuesta("visitas", `Desde el ${fechaLarga(VIS.desde)}, Palacio registró <strong>${nf0.format(VIS.total)} visitas</strong>; <strong>${nf0.format(VIS.totalPresidencia)}</strong> fueron reuniones con la Presidencia.`,
+      `Es el registro oficial de visitas al Despacho Presidencial: quién entra, a quién visita, para qué y cuánto tiempo se queda. Las reuniones con la Presidencia de la República figuran a nombre de <strong>${esc(titular)}</strong>.`);
     const ultSem = VIS.semanas[VIS.semanas.length - 1];
     const dias = (new Date(VIS.hasta) - new Date(VIS.desde)) / 864e5 + 1;
     $("#visitas-kpis").innerHTML = [
@@ -1415,6 +1422,8 @@
     if (!PROY) { $("#lista-leyes").innerHTML = '<p class="vacio">Aún no hay datos de proyectos de ley.</p>'; return; }
     const ejecutivo = PROY.proyectos.filter((p) => /ejecutivo/i.test(p.proponente)).length;
     const ultimos7 = PROY.proyectos.filter((p) => (Date.now() - new Date(p.fecha)) / 864e5 <= 7).length;
+    respuesta("leyes", `En el Congreso actual se presentaron <strong>${nf0.format(PROY.total)} proyectos de ley</strong>; solo <strong>${nf0.format(contarLeyes())}</strong> ya son ley.`,
+      "Incluye todos los proyectos del Congreso bicameral (2026–2031): quién los propone, de qué tratan y en qué etapa están. Un proyecto empieza en comisión, luego puede ir al Pleno, y solo es ley cuando se publica en El Peruano.");
     $("#leyes-kpis").innerHTML = [
       ["Proyectos presentados", nf0.format(PROY.total), `${nf0.format(PROY.porCamara.D || 0)} en Diputados · ${nf0.format(PROY.porCamara.S || 0)} en el Senado`],
       ["Ya son ley", nf0.format(contarLeyes()), "publicados en El Peruano"],
@@ -1580,7 +1589,8 @@
   async function pintarControl() {
     if (!(await prepararControl())) { $("#control-lista").innerHTML = '<p class="vacio">Aún no hay datos de auditorías.</p>'; return; }
     const mods = Object.fromEntries(CTRL.porModalidad || []);
-    $("#control-intro").innerHTML = `Desde ${esc(CTRL.anios.split(",")[0])}, la Contraloría publicó <strong>${nf0.format(CTRL.total)} informes</strong>. La mayoría son alertas durante la ejecución (${nf0.format((mods["ORIENTACIÓN DE OFICIO"] || 0) + (mods["CONTROL CONCURRENTE"] || 0) + (mods["VISITA DE CONTROL"] || 0))} orientaciones, controles concurrentes y visitas). Aquí mostramos una por una las <strong>${nf0.format(CTRL.informes.length)} auditorías</strong>; en <strong>${nf0.format(CTRL.conResponsabilidad)}</strong> se señaló a funcionarios con <strong>presunta responsabilidad</strong> administrativa, civil o penal ("presunta": aún debe confirmarse en un proceso).`;
+    respuesta("control", `La Contraloría publicó <strong>${nf0.format(CTRL.total)} informes</strong> desde ${esc(CTRL.anios.split(",")[0])}. En <strong>${nf0.format(CTRL.conResponsabilidad)}</strong> de ellos señaló a <strong>${nf0.format(CTRL.personas)} funcionarios</strong> con presunta responsabilidad.`,
+      `La mayoría de informes son alertas durante la ejecución (${nf0.format((mods["ORIENTACIÓN DE OFICIO"] || 0) + (mods["CONTROL CONCURRENTE"] || 0) + (mods["VISITA DE CONTROL"] || 0))} orientaciones, controles concurrentes y visitas). «Presunta» quiere decir que aún debe confirmarse en un proceso: no es una condena.`);
     const tipos = Object.fromEntries(CTRL.tipos);
     $("#control-kpis").innerHTML = [
       ["Informes publicados", nf0.format(CTRL.total), esc(CTRL.anios.replace(",", " y "))],
@@ -1620,7 +1630,8 @@
   function pintarProgramas() {
     if (!PROG) { $("#programas-deps").innerHTML = '<p class="vacio">Aún no hay datos de programas sociales.</p>'; return; }
     const T = PROG.totales;
-    $("#programas-intro").innerHTML = `<strong>Juntos</strong> entrega un apoyo a hogares en pobreza con niños o gestantes; <strong>Pensión 65</strong>, una subvención a adultos mayores en pobreza extrema. Datos oficiales del MIDIS por distrito (solo conteos: no publicamos nombres).`;
+    respuesta("programas", `<strong>Juntos</strong> apoya a <strong>${nf0.format(T.juntos_hogares)} hogares</strong> y <strong>Pensión 65</strong> a <strong>${nf0.format(T.pension65)} adultos mayores</strong> en pobreza.`,
+      "Juntos entrega un apoyo a hogares en pobreza con niños o gestantes; Pensión 65, una subvención a adultos mayores en pobreza extrema. Datos oficiales del MIDIS por distrito (solo conteos: no publicamos nombres).");
     $("#programas-kpis").innerHTML = [
       ["Hogares en Juntos", nf0.format(T.juntos_hogares), `bimestre ${esc(PROG.juntosBimestre || "")}`],
       ["Transferido por Juntos", millones(T.juntos_monto / 1e6), "en lo que va del año"],
@@ -1662,7 +1673,8 @@
     // Primero el resumen (pocos KB) y se pinta; la lista completa (~1 MB) llega después, para el buscador
     if (!VIA) VIA = await cargarUna("viajes.json");
     if (!VIA || !VIA.topEntidades) { $("#viajes-lista").innerHTML = '<p class="vacio">Aún no hay datos de viajes.</p>'; return; }
-    $("#viajes-intro").innerHTML = `Pasajes y viáticos que ${nf0.format(VIA.topEntidades.length)} entidades del Estado publicaron en el Portal de Transparencia en ${VIA.anio}: <strong>${nf0.format(VIA.total)} viajes</strong> por <strong>${millones(VIA.monto / 1e6)}</strong>.${VIA.atipicos ? ` Hay ${nf0.format(VIA.atipicos)} viajes con montos inusuales (${soles(VIA.montoAtipico)}) que no sumamos: casi seguro son errores de registro.` : ""}`;
+    respuesta("viajes", `En ${VIA.anio} se registraron <strong>${nf0.format(VIA.total)} viajes</strong> de funcionarios por <strong>${millones(VIA.monto / 1e6)}</strong> en pasajes y viáticos.`,
+      `Son los viajes que ${nf0.format(VIA.topEntidades.length)} entidades del Estado publicaron en el Portal de Transparencia.${VIA.atipicos ? ` Hay ${nf0.format(VIA.atipicos)} viajes con montos inusuales (${soles(VIA.montoAtipico)}) que no sumamos: casi seguro son errores de registro.` : ""}`);
     $("#viajes-kpis").innerHTML = [
       ["Viajes", nf0.format(VIA.total), `${VIA.anio}, entidades principales`],
       ["Gasto total", millones(VIA.monto / 1e6), "pasajes + viáticos"],
@@ -2105,6 +2117,65 @@
   };
   $("#buscar-btn").addEventListener("click", irABuscar);
 
+  // ---------- Molde de cada sección: ruta › pregunta › respuesta › pestañas ----------
+  // Resumen: lo que se entiende de un vistazo. Buscar: la lista larga con sus filtros.
+  // Cómo leer estos datos: fuente, límites y explicaciones.
+  const LISTA_NOMBRE = { obras: "Buscar una obra", control: "Buscar un informe", viajes: "Buscar un viaje", leyes: "Buscar un proyecto", visitas: "Buscar una visita" };
+  const CON_PESTANAS = ["ingresos", "gastos", "contratos", "obras", "control", "programas", "deuda", "viajes", "congreso", "leyes", "visitas", "sueldos"];
+  function respuesta(sec, html, contexto) {
+    const v = document.getElementById(sec), intro = v && $(":scope > .intro", v);
+    if (intro) intro.innerHTML = html;
+    const c = document.getElementById(sec + "-contexto");
+    if (c) { c.innerHTML = contexto || ""; c.hidden = !contexto; }
+  }
+  function nodo(html) { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; }
+  function armarSeccion(sec) {
+    const v = document.getElementById(sec);
+    if (!v) return;
+    const h1 = $(":scope > h1", v);
+    // Ruta: tema › sección
+    const g = GRUPO_DE[sec], def = GRUPOS[g];
+    if (def && h1) {
+      const ent = def[1].find(([s, , t]) => s === sec && !t) || def[1].find(([s]) => s === sec);
+      v.insertBefore(nodo(`<p class="ruta"><a href="#${def[1][0][0]}">${def[0]}</a> <span aria-hidden="true">›</span> <span>${ent[1]}</span></p>`), h1);
+    }
+    if (!CON_PESTANAS.includes(sec)) return;
+    const hijos = [...v.children];
+    const leer = hijos.filter((e) => e.matches(".limites, .fuente, details.plegable"));
+    const panelLeer = nodo(`<div data-panel="${sec}:leer" id="panel-${sec}-leer" role="tabpanel" aria-labelledby="tab-${sec}-leer" class="leer" hidden><div class="tarjeta"><h2>Cómo leer estos datos</h2><p class="leer__contexto" id="${sec}-contexto" hidden></p></div></div>`);
+    leer.forEach((e) => $(".tarjeta", panelLeer).appendChild(e));
+    const botonLeer = `<button type="button" role="tab" id="tab-${sec}-leer" aria-controls="panel-${sec}-leer" aria-selected="false" tabindex="-1" data-tab="${sec}:leer">Cómo leer estos datos</button>`;
+    const tabs = $(":scope > .tabs", v);
+    if (tabs) { // la sección ya tiene partes: se suma la pestaña de lectura y se muestran
+      tabs.insertAdjacentHTML("beforeend", botonLeer);
+      tabs.hidden = false;
+      v.appendChild(panelLeer);
+      return;
+    }
+    const intro = $(":scope > .intro", v);
+    const despues = hijos.slice(hijos.indexOf(intro) + 1).filter((e) => !leer.includes(e));
+    const lista = despues.filter((e) => e.matches(".tarjeta") && $('input[type="search"]', e));
+    const resumen = despues.filter((e) => !lista.includes(e));
+    const barra = nodo(`<div class="tabs" role="tablist" aria-label="Partes de esta sección">
+      <button type="button" role="tab" id="tab-${sec}-resumen" aria-controls="panel-${sec}-resumen" aria-selected="true" data-tab="${sec}:resumen">Resumen</button>${lista.length ? `
+      <button type="button" role="tab" id="tab-${sec}-lista" aria-controls="panel-${sec}-lista" aria-selected="false" tabindex="-1" data-tab="${sec}:lista">${LISTA_NOMBRE[sec] || "Ver la lista"}</button>` : ""}
+      ${botonLeer}</div>`);
+    const pResumen = nodo(`<div data-panel="${sec}:resumen" id="panel-${sec}-resumen" role="tabpanel" aria-labelledby="tab-${sec}-resumen"></div>`);
+    resumen.forEach((e) => pResumen.appendChild(e));
+    intro.after(barra);
+    barra.after(pResumen);
+    let ultimo = pResumen;
+    if (lista.length) {
+      const pLista = nodo(`<div data-panel="${sec}:lista" id="panel-${sec}-lista" role="tabpanel" aria-labelledby="tab-${sec}-lista" hidden></div>`);
+      lista.forEach((e) => pLista.appendChild(e));
+      pResumen.appendChild(nodo(`<p class="siguiente siguiente--lista"><button type="button" class="boton" data-ir-tab="${sec}:lista">${LISTA_NOMBRE[sec] || "Ver la lista"} →</button></p>`));
+      pResumen.after(pLista);
+      ultimo = pLista;
+    }
+    ultimo.after(panelLeer);
+  }
+  Object.keys(GRUPO_DE).concat(["mi-impuesto"]).filter((s, i, a) => a.indexOf(s) === i && s !== "inicio" && s !== "fuentes").forEach(armarSeccion);
+
   // ---------- Tema claro / oscuro (el script del <head> ya puso el inicial) ----------
   function aplicarTema(t, guardar) {
     document.documentElement.dataset.theme = t;
@@ -2242,6 +2313,7 @@
       if (vista === "arbol" && !$('[data-panel="gastos:tema"]').hidden) pintarArbol(); // el árbol necesita el ancho visible
     }
     if (v.id === "contratos" && q && CON) { activarTab("contratos:buscar"); CO.q = q; $("#con-q").value = q; buscarContratos(); }
+    if (["obras", "leyes", "control", "viajes", "visitas"].includes(v.id) && q && $(`[data-tab="${v.id}:lista"]`)) activarTab(`${v.id}:lista`);
     if (v.id === "obras" && q && OBRAS) { OB.q = q; $("#obras-q").value = q; pintarListaObras(); }
     if (v.id === "leyes" && q && PROY) { $("#buscar-leyes").value = q; mostrarL = 30; pintarListaLeyes(); }
     if (v.id === "congreso" && CONG) {
