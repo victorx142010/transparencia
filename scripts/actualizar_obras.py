@@ -76,7 +76,7 @@ def main():
         "entidad": col("ENTIDAD"), "modalidad": col("MODALIDAD DE EJECUCION"), "costo": col("COSTO DE OBRA"), "costoInv": col("COSTO ACTUALIZADO"),
         "saldo": col("SALDO DE OBRA"), "saldoInv": col("SALDO DE LA INVERSION"), "pim": col("PIM"), "tipo": col("TIPO DE OBRA"),
         "dep": col("DEPARTAMENTO"), "prov": col("PROVINCIA"), "dist": col("DISTRITO"), "inicio": col("ANO INICIO OBRA", "AÑO INICIO"),
-        "avance": col("AVANCE FISICO"), "nivel": col("NIVEL DE GOBIERNO"), "causal": col("CAUSAL PARALIZACION"),
+        "avance": col("AVANCE FISICO"), "nivel": col("NIVEL DE GOBIERNO"), "causal": col("CAUSAL DE PARALIZACION", "CAUSAL PARALIZACION"),
     }
     obras = []
     for f in filas:
