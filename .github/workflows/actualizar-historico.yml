@@ -5,7 +5,7 @@ name: Actualizar histórico
 
 on:
   schedule:
-    - cron: "0 8 1 * *"    # día 1 de cada mes, 3:00 a. m. hora de Lima
+    - cron: "41 8 1 * *"   # día 1 de cada mes, 3:41 a. m. hora de Lima
   workflow_dispatch:
 
 permissions:
@@ -24,6 +24,8 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+          cache: pip                                    # reutiliza las dependencias entre ejecuciones
+          cache-dependency-path: scripts/requirements.txt
       - name: Procesar ${{ matrix.anio }}
         working-directory: scripts
         run: python -u actualizar_historico.py --anio ${{ matrix.anio }}

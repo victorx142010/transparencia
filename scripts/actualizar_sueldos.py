@@ -153,7 +153,8 @@ def f(v):
 
 
 def descargar(id_ent, anio, mes):
-    crudo = http(URL.format(id=id_ent, anio=anio, mes=mes), timeout=300)
+    # 2 intentos de 2 min: una entidad que no responde ya no detiene a las demás 20 minutos
+    crudo = http(URL.format(id=id_ent, anio=anio, mes=mes), timeout=120, intentos=2)
     if not crudo.strip():
         return []
     return leer_csv(crudo.decode("utf-8-sig", "replace"))
@@ -326,8 +327,10 @@ def main():
         if solo and id_ent not in solo:
             return conservar(id_ent, nombre, grupo, dep, top)
         guardado = None if completo else leer_json(f"sueldos/{id_ent}.json")
-        if not completo and not guardado and id_ent in sin_planilla_previo:
-            return None  # no publicaba planilla; se revisa de nuevo en la revisión completa del mes
+        if not guardado and id_ent in sin_planilla_previo:
+            if not completo:
+                return None  # no publicaba planilla; se revisa de nuevo en la revisión completa del mes
+            meses = 2  # en la revisión completa basta mirar los 2 últimos meses para saber si empezó a publicar
         periodo, personas = procesar(id_ent, nombre, hoy, meses, guardado)
         if not personas:
             return conservar(id_ent, nombre, grupo, dep, top)

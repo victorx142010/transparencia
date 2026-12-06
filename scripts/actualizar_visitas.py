@@ -31,8 +31,8 @@ def limpiar(celda):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", celda))).strip()
 
 
-def visitas_del_dia(d):
-    crudo = http(URL, data={"valorCaja1": d.strftime("%d/%m/%Y")}).decode("utf-8", "replace")
+def visitas_del_dia(d, timeout=60, intentos=3):
+    crudo = http(URL, data={"valorCaja1": d.strftime("%d/%m/%Y")}, timeout=timeout, intentos=intentos).decode("utf-8", "replace")
     filas = []
     for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", crudo, re.S):
         c = [limpiar(x) for x in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
@@ -63,14 +63,28 @@ def main():
     else:
         inicio = DESDE
 
-    d = inicio
+    # Prueba rápida: si la web no responde (está caída o bloquea conexiones automáticas), no tiene
+    # sentido insistir día por día (antes eso costaba ~4.5 min por día pendiente). Se conservan los
+    # datos guardados y se vuelve a intentar en la próxima actualización.
+    try:
+        hist["dias"][inicio.isoformat()] = visitas_del_dia(inicio, timeout=25, intentos=2)
+        print(f"  {inicio}: {len(hist['dias'][inicio.isoformat()])} visitas")
+    except Exception as e:
+        print(f"::warning::La web de visitas no responde ({e}). Se conservan los datos hasta {max(hist['dias']) if hist['dias'] else '-'}.")
+        return 0
+    d, fallos = inicio + timedelta(days=1), 0
     while d <= hoy:
         try:
             filas = visitas_del_dia(d)
             hist["dias"][d.isoformat()] = filas
             print(f"  {d}: {len(filas)} visitas")
+            fallos = 0
         except Exception as e:
             print(f"  ! {d}: {e}")
+            fallos += 1
+            if fallos >= 2:
+                print("::warning::La web de visitas dejó de responder; se guarda lo descargado hasta aquí.")
+                break
         d += timedelta(days=1)
         time.sleep(0.5)  # no saturar el servidor público
     hist["campos"] = CAMPOS
