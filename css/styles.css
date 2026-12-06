@@ -1170,3 +1170,7 @@ strong { font-weight: 600; }
 .pie__marca { font-family: var(--titular); font-stretch: normal; font-weight: 600; font-size: 1.45rem; }
 .pie__marca span { color: inherit; }
 .pie__titulo { color: var(--texto); }
+
+/* Aviso cuando una fuente oficial no responde */
+.aviso-fuente { max-width: 68ch; margin: -.4rem 0 1.4rem; padding: .75rem 1rem; background: var(--aviso-fondo); color: var(--texto); border-left: 3px solid var(--rojo); border-radius: 2px; font-size: .95rem; line-height: 1.5; }
+.aviso-fuente strong { color: var(--rojo); }

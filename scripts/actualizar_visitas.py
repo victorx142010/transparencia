@@ -71,6 +71,14 @@ def main():
         print(f"  {inicio}: {len(hist['dias'][inicio.isoformat()])} visitas")
     except Exception as e:
         print(f"::warning::La web de visitas no responde ({e}). Se conservan los datos hasta {max(hist['dias']) if hist['dias'] else '-'}.")
+        # Se anota desde cuándo no responde, para avisarlo en la página. Se borra sola
+        # en cuanto la web vuelve (el resumen se rehace sin "caida").
+        resumen = leer_json("visitas.json", None)
+        if resumen:
+            caida = resumen.get("caida") or {"desde": hoy.isoformat()}
+            caida["ultimoIntento"] = ahora_lima().isoformat(timespec="minutes")
+            resumen["caida"] = caida
+            guardar_json("visitas.json", resumen)
         return 0
     d, fallos = inicio + timedelta(days=1), 0
     while d <= hoy:

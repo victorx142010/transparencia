@@ -1217,6 +1217,19 @@
     const titular = VIS.titular ? VIS.titular.toLowerCase().replace(/\b\p{L}/gu, (c) => c.toUpperCase()) : "la Presidencia";
     respuesta("visitas", `Desde el ${fechaLarga(VIS.desde)}, Palacio registró <strong>${nf0.format(VIS.total)} visitas</strong>; <strong>${nf0.format(VIS.totalPresidencia)}</strong> fueron reuniones con la Presidencia.`,
       `Es el registro oficial de visitas al Despacho Presidencial: quién entra, a quién visita, para qué y cuánto tiempo se queda. Las reuniones con la Presidencia de la República figuran a nombre de <strong>${esc(titular)}</strong>.`);
+    // Si la web oficial está caída, se dice desde cuándo y hasta qué día llegan los datos.
+    let aviso = $("#visitas-aviso");
+    if (VIS.caida) {
+      if (!aviso) {
+        aviso = document.createElement("p");
+        aviso.id = "visitas-aviso";
+        aviso.className = "aviso-fuente";
+        aviso.setAttribute("role", "status");
+        $("#visitas-intro").after(aviso);
+      }
+      const ult = VIS.caida.ultimoIntento ? fechaLarga(VIS.caida.ultimoIntento.slice(0, 10)) : "";
+      aviso.innerHTML = `<strong>La web de visitas de Presidencia no responde desde el ${fechaLarga(VIS.caida.desde)}.</strong> Mostramos lo registrado hasta el ${fechaLarga(VIS.hasta)}. Lo volvemos a intentar cada lunes, miércoles y viernes${ult ? ` (último intento: ${ult})` : ""}; cuando vuelva, se completan los días que faltan.`;
+    } else if (aviso) aviso.remove();
     const ultSem = VIS.semanas[VIS.semanas.length - 1];
     const dias = (new Date(VIS.hasta) - new Date(VIS.desde)) / 864e5 + 1;
     $("#visitas-kpis").innerHTML = [
