@@ -1178,3 +1178,10 @@ strong { font-weight: 600; }
 /* Por qué se llama Quipu */
 .pie__porque { font-size: .9rem; line-height: 1.55; max-width: 46ch; }
 .porque-quipu p { max-width: 68ch; }
+
+/* Subnavegación: alineada con el contenido. En pantallas anchas las entradas pasan
+   a una segunda línea si no caben (nada queda escondido ni cortado); en celular se desliza. */
+@media (min-width: 900px) {
+  .subnav__fila { flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; padding-right: 24px; gap: 0 1.6rem; }
+  .subnav__fila a { padding-left: 0; padding-right: 0; }
+}

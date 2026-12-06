@@ -2105,7 +2105,7 @@
     const box = $("#subnav"), def = GRUPOS[grupo];
     box.hidden = !def;
     if (!def) return;
-    $("#subnav-fila").innerHTML = `<span class="subnav__t">${def[0]}</span>` + def[1].map(([s, n, t]) =>
+    $("#subnav-fila").innerHTML = def[1].map(([s, n, t]) =>
       `<a href="#${s}${t ? "?t=" + t : ""}" data-sec="${s}" data-t="${t || ""}">${n}</a>`).join("") +
       `<a href="#temas" class="subnav__todo">Todas las secciones</a>`;
     marcarSubnav();
@@ -2119,7 +2119,15 @@
     const actual = links.find((a) => a.dataset.sec === vistaActual && a.dataset.t === parte) ||
       links.find((a) => a.dataset.sec === vistaActual && !a.dataset.t);
     links.forEach((a) => (a === actual ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
-    if (actual) actual.scrollIntoView({ block: "nearest", inline: "center" });
+    // Si la fila no cabe (celular), se desliza solo la fila para que se vea la entrada actual;
+    // sin mover la página ni cortar la primera entrada cuando ya está a la vista.
+    const fila = $("#subnav-fila");
+    if (actual && fila.scrollWidth > fila.clientWidth) {
+      const izq = actual.offsetLeft - fila.offsetLeft, der = izq + actual.offsetWidth;
+      if (izq < fila.scrollLeft || der > fila.scrollLeft + fila.clientWidth - 28) {
+        fila.scrollTo({ left: Math.max(0, izq - 16), behavior: "smooth" });
+      }
+    }
   }
   const irABuscar = (ev) => {
     ev.preventDefault();
