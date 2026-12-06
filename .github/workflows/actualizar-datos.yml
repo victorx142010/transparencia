@@ -17,7 +17,7 @@ concurrency:
 jobs:
   actualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
 
@@ -30,73 +30,47 @@ jobs:
       - name: Instalar dependencias
         run: pip install -r scripts/requirements.txt
 
-      # Cada paso sigue aunque otro falle: si una web oficial está caída,
-      # se conservan los datos anteriores de esa sección.
-      - name: Recaudación de impuestos (BCRP / SUNAT)
-        continue-on-error: true
-        timeout-minutes: 15
+      # Todas las fuentes se descargan a la vez (cada una escribe sus propios
+      # archivos). Si una web oficial está caída o pasa de 15 min, se corta
+      # solo esa y se conservan sus datos anteriores; las demás siguen.
+      - name: Descargar todas las fuentes en paralelo
         working-directory: scripts
-        run: python -u actualizar_recaudacion.py
-
-      - name: Presupuesto (MEF)
-        continue-on-error: true
-        timeout-minutes: 15
-        working-directory: scripts
-        run: python -u actualizar_presupuesto.py
-
-      - name: Asistencia del Congreso (actas del Senado y Diputados)
-        continue-on-error: true
-        timeout-minutes: 15
-        working-directory: scripts
-        run: python -u actualizar_congreso.py
-
-      - name: Visitas al Despacho Presidencial
-        continue-on-error: true
-        timeout-minutes: 15
-        working-directory: scripts
-        run: python -u actualizar_visitas.py
-
-      - name: Contratos y proveedores (OECE)
-        continue-on-error: true
-        timeout-minutes: 15
-        working-directory: scripts
-        run: python -u actualizar_contratos.py
-
-      - name: Informes de control (Contraloría)
-        continue-on-error: true
-        timeout-minutes: 15
-        working-directory: scripts
-        run: python -u actualizar_control.py
-
-      - name: Programas sociales (MIDIS)
-        continue-on-error: true
-        timeout-minutes: 15
-        working-directory: scripts
-        run: python -u actualizar_programas.py
-
-      - name: Deuda pública (BCRP)
-        continue-on-error: true
-        timeout-minutes: 15
-        working-directory: scripts
-        run: python -u actualizar_deuda.py
-
-      - name: Viajes de funcionarios (Portal de Transparencia)
-        continue-on-error: true
-        timeout-minutes: 15
-        working-directory: scripts
-        run: python -u actualizar_viajes.py
-
-      - name: Obras paralizadas (Contraloría)
-        continue-on-error: true
-        timeout-minutes: 15
-        working-directory: scripts
-        run: python -u actualizar_obras.py
-
-      - name: Proyectos de ley (Congreso)
-        continue-on-error: true
-        timeout-minutes: 15
-        working-directory: scripts
-        run: python -u actualizar_proyectos.py
+        run: |
+          mkdir -p ../registros
+          declare -A NOMBRE=(
+            [recaudacion]="Recaudación de impuestos (BCRP / SUNAT)"
+            [presupuesto]="Presupuesto (MEF)"
+            [congreso]="Asistencia del Congreso"
+            [visitas]="Visitas al Despacho Presidencial"
+            [contratos]="Contratos y proveedores (OECE)"
+            [control]="Informes de control (Contraloría)"
+            [programas]="Programas sociales (MIDIS)"
+            [deuda]="Deuda pública (BCRP)"
+            [viajes]="Viajes de funcionarios"
+            [obras]="Obras paralizadas (Contraloría)"
+            [proyectos]="Proyectos de ley (Congreso)"
+          )
+          for s in "${!NOMBRE[@]}"; do
+            ( inicio=$SECONDS; codigo=0
+              timeout 15m python -u "actualizar_$s.py" > "../registros/$s.log" 2>&1 || codigo=$?
+              echo "$codigo $((SECONDS - inicio))" > "../registros/$s.fin" ) &
+          done
+          wait
+          fallas=0
+          for s in "${!NOMBRE[@]}"; do
+            read -r codigo seg < "../registros/$s.fin"
+            if [ "$codigo" = 0 ]; then estado="bien"
+            elif [ "$codigo" = 124 ]; then estado="se cortó a los 15 min"
+            else estado="falló (código $codigo)"; fi
+            echo "::group::${NOMBRE[$s]}: $estado en ${seg}s"
+            cat "../registros/$s.log"
+            echo "::endgroup::"
+            if [ "$codigo" != 0 ]; then
+              fallas=$((fallas + 1))
+              echo "::warning::${NOMBRE[$s]}: $estado. Se conservan sus datos anteriores."
+            fi
+          done
+          echo "Fuentes con problemas: $fallas de ${#NOMBRE[@]}"
 
       - name: Resumen para la portada
         continue-on-error: true

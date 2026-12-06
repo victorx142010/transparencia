@@ -1,24 +1,50 @@
-# Procesa el presupuesto de años anteriores (2020–2025). Esos años casi no cambian,
-# así que se corre a mano (pestaña Actions → Actualizar histórico → Run workflow)
-# y, por si acaso, una vez al mes. Cada año se procesa en paralelo.
+# Procesa el presupuesto de años anteriores. Los años ya cerrados no cambian,
+# así que cada mes solo se repasan los dos últimos (p. ej. 2024 y 2025 en 2026).
+# Para rehacer todos desde 2020: pestaña Actions → Actualizar histórico →
+# Run workflow → "anios: todos". Cada año se procesa en paralelo.
 name: Actualizar histórico
 
 on:
   schedule:
     - cron: "41 8 1 * *"   # día 1 de cada mes, 3:41 a. m. hora de Lima
   workflow_dispatch:
+    inputs:
+      anios:
+        description: 'Años a procesar: "recientes" (los dos últimos), "todos" (desde 2020) o una lista como "2022 2023"'
+        default: recientes
 
 permissions:
   contents: write
 
 jobs:
+  elegir:
+    runs-on: ubuntu-latest
+    outputs:
+      anios: ${{ steps.lista.outputs.anios }}
+    steps:
+      - id: lista
+        env:
+          PEDIDO: ${{ inputs.anios || 'recientes' }}
+        run: |
+          actual=$(TZ=America/Lima date +%Y)
+          case "$PEDIDO" in
+            recientes) anios="$((actual - 2)) $((actual - 1))" ;;
+            todos)     anios=$(seq 2020 $((actual - 1))) ;;
+            *)         anios=$(echo "$PEDIDO" | grep -oE '20[0-9]{2}' || true) ;;
+          esac
+          if [ -z "$anios" ]; then echo "::error::No entendí los años: $PEDIDO"; exit 1; fi
+          json="[$(echo $anios | tr ' ' ',')]"
+          echo "Años: $json"
+          echo "anios=$json" >> "$GITHUB_OUTPUT"
+
   anio:
+    needs: elegir
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        anio: [2020, 2021, 2022, 2023, 2024, 2025]
+        anio: ${{ fromJSON(needs.elegir.outputs.anios) }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -36,7 +62,7 @@ jobs:
 
   guardar:
     needs: anio
-    if: always()
+    if: ${{ !cancelled() && needs.anio.result != 'skipped' }}
     runs-on: ubuntu-latest
     concurrency:
       group: actualizar-datos
