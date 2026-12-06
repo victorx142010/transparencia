@@ -994,3 +994,53 @@ main > .vista:not(#inicio) { padding-top: 1rem; }
 @media (hover: hover) { .compartir:hover { border-color: var(--rojo); } }
 .compartir:disabled { opacity: .6; cursor: progress; }
 .dest__meta { align-items: center; }
+
+/* ===================== Portada simple: una pregunta, tres puertas ===================== */
+@media (min-width: 760px) { .nav__item--inicio { display: none; } }
+.hero h1 { max-width: 14ch; }
+.hero__sub { max-width: 46ch; font-size: clamp(1.05rem, 2vw, 1.25rem); }
+.buscador input { min-height: 60px; font-size: 1.1rem; }
+
+.puertas { display: grid; gap: 12px; margin: 2rem 0 0; }
+@media (min-width: 760px) { .puertas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 2.6rem; } }
+.puerta {
+  display: flex; flex-direction: column; gap: .45rem; padding: 1.2rem 1.25rem;
+  background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio);
+  color: var(--texto); text-decoration: none; transition: border-color .15s ease, transform .15s ease;
+}
+@media (min-width: 760px) { .puerta { padding: 1.5rem; min-height: 170px; } }
+@media (hover: hover) { .puerta:hover { border-color: var(--primario); transform: translateY(-2px); } .puerta:hover .puerta__t { color: var(--primario-texto); } }
+.puerta:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.puerta__t { font-family: var(--titular); font-stretch: var(--ancho-titular); font-weight: 800; font-size: clamp(1.3rem, 2.4vw, 1.55rem); letter-spacing: -.01em; line-height: 1.15; }
+.puerta__d { color: var(--texto-suave); font-size: 1rem; line-height: 1.5; }
+.puerta__dato { margin-top: auto; padding-top: .4rem; font-size: .86rem; font-weight: 650; color: var(--rojo); font-variant-numeric: tabular-nums; }
+.puerta__dato:empty { display: none; }
+
+.semana { margin-top: 3rem; }
+.semana__t { font-family: var(--titular); font-stretch: var(--ancho-titular); font-size: 1.45rem; font-weight: 800; margin: 0 0 .3rem; }
+.semana .importante { grid-template-columns: 1fr; }
+.semana .dest { grid-template-columns: 1fr; gap: .3rem; padding: 1rem 0; }
+@media (min-width: 760px) { .semana .dest { grid-template-columns: 11rem 1fr; gap: 1.4rem; padding: 1.15rem 0; } }
+.semana .dest__cifra { font-size: clamp(1.6rem, 3vw, 2rem); }
+.semana .dest__titular { font-size: clamp(1.08rem, 1.8vw, 1.2rem); max-width: 52ch; }
+.semana .dest__detalle { max-width: 72ch; }
+@media (max-width: 559.98px) { .semana .dest__cifra { font-size: 1.6rem; } }
+.semana__mas {
+  margin-top: 1rem; font: inherit; font-weight: 700; color: var(--primario-texto); background: none;
+  border: 1px solid var(--borde); border-radius: 999px; padding: .55rem 1.1rem; min-height: 44px; cursor: pointer;
+}
+@media (hover: hover) { .semana__mas:hover { border-color: var(--primario); } }
+.semana__nota { margin: 1rem 0 0; font-size: .85rem; color: var(--texto-tenue); max-width: 70ch; }
+
+.todo { margin: 3rem 0 .5rem; border-top: 1px solid var(--borde); }
+.todo > summary {
+  cursor: pointer; list-style: none; padding: 1rem 0; font-weight: 700; color: var(--primario-texto);
+  display: flex; align-items: center; gap: .5rem; min-height: 44px;
+}
+.todo > summary::-webkit-details-marker { display: none; }
+.todo > summary::after { content: "+"; font-size: 1.2rem; line-height: 1; }
+.todo[open] > summary::after { content: "−"; }
+.todo .grupos { padding-bottom: .5rem; }
+@media (min-width: 1100px) { .todo .grupos { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 640px) and (max-width: 1099.98px) { .todo .grupos { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 639.98px) { .todo .grupos { grid-template-columns: 1fr; } }

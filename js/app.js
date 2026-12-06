@@ -210,17 +210,14 @@
   function pintarInicio() {
     const ac = ING.acumulado;
     if (!PR || !ING) return;
-    // 4 cifras clave
-    const kpis = [
-      ac ? ["Impuestos recaudados " + ac.anio, millones(ac.total), `enero–${MESES_LARGO[ac.hastaMes - 1]} · ${ac.variacion >= 0 ? "+" : ""}${nf1.format(ac.variacion)}% vs. ${ac.anio - 1}`, "#ingresos"]
-         : [`Impuestos recaudados ${ING.anio}`, millones(ING.totalNeto), `+${nf1.format(ING.crecimiento)}% vs. año anterior`, "#ingresos"],
-      [`Presupuesto ${PR.anio}`, millones(PR.pim || PR.pia), PR.dev ? `ya se gastó el ${pct(PR.dev, PR.pim)}` : "lo aprobado por el Congreso", "#gastos"]
-    ];
     const R = RES || {};
-    if (R.contratos) kpis.push(["Contratos entregados " + R.contratos.anio, millones(R.contratos.monto / 1e6), `${pl(R.contratos.total, "contrato")} con ${pl(R.contratos.proveedores, "empresa")}`, "#contratos"]);
-    if (R.obras) kpis.push(["Obras paralizadas", nf0.format(R.obras.total), `falta ejecutar ${millones(R.obras.saldo / 1e6)}`, "#obras"]);
-    $("#kpis").innerHTML = kpis.map(kpiHTML).join("");
-    $("#kpis").removeAttribute("aria-busy");
+    // Un dato vivo en cada puerta
+    const puerta = {
+      zona: R.obras ? `${nf0.format(R.obras.total)} obras paralizadas en todo el país` : "1,890 distritos",
+      plata: `Presupuesto ${PR.anio}: ${millones(PR.pim || PR.pia)}${PR.dev ? ` · ya se gastó el ${pct(PR.dev, PR.pim)}` : ""}`,
+      autoridades: R.sueldos ? `${nf0.format(R.sueldos.personas)} personas en planillas públicas` : "Sueldos, viajes y Congreso"
+    };
+    $$("[data-puerta]").forEach((s) => (s.textContent = puerta[s.dataset.puerta] || ""));
 
     // Un dato corto al lado de cada tema
     const dato = {
@@ -400,8 +397,9 @@
     $("#importante-caja").hidden = !lista.length;
     if (!lista.length) return;
     const cuando = (f) => !f ? "" : f.length === 7 ? `${MESES_LARGO[+f.slice(5) - 1]} ${f.slice(0, 4)}` : fechaLarga(f);
+    const VISIBLES = 3;
     $("#importante").innerHTML = lista.map((d, i) => `
-      <article class="dest${i === 0 ? " dest--principal" : ""}">
+      <article class="dest"${i >= VISIBLES ? " hidden" : ""}>
         <p class="dest__cifra"><span>${esc(d.cifra)}</span><small>${esc(d.cifraTxt || "")}</small></p>
         <div class="dest__cuerpo">
           <h3 class="dest__titular"><a href="${esc(d.enlace)}">${esc(d.titular)}</a></h3>
@@ -409,6 +407,10 @@
           <p class="dest__meta"><span>${TEMA_IMPORTANTE[d.tema] || ""}</span>${d.fecha ? `<span>${cuando(d.fecha)}</span>` : ""}<a href="${esc(d.fuente.url)}" target="_blank" rel="noopener">${esc(d.fuente.nombre)} ↗</a><button type="button" class="compartir" data-compartir="${i}"><svg class="ico" aria-hidden="true"><use href="#i-compartir"/></svg>Compartir</button></p>
         </div>
       </article>`).join("");
+    const mas = $("#importante-mas");
+    mas.hidden = lista.length <= VISIBLES;
+    mas.textContent = `Ver los ${lista.length} titulares`;
+    mas.onclick = () => { $$("#importante .dest[hidden]").forEach((a) => (a.hidden = false)); mas.hidden = true; };
   }
 
   // ---------- INGRESOS ----------
@@ -2070,10 +2072,9 @@
   // ---------- Menú: 4 temas, y dentro de cada tema una fila con TODO lo que contiene ----------
   // Cada entrada: [sección, nombre, pestaña opcional]. Las pestañas valiosas tienen su propia entrada.
   const GRUPOS = {
-    zona: ["Tu distrito", [["distrito", "Mapa y ficha de tu distrito"], ["entidades", "Hospitales, UGEL y otras entidades"], ["programas", "Programas sociales"]]],
-    dinero: ["El dinero", [["ingresos", "Impuestos"], ["gastos", "En qué se gasta"], ["gastos", "Qué compra el Estado", "partidas"], ["gastos", "Años anteriores", "historia"], ["deuda", "Deuda"], ["mi-impuesto", "Cuánto aportas tú"]]],
-    contratos: ["Contratos y obras", [["contratos", "Contratos"], ["contratos", "Señales de alerta", "alertas"], ["contratos", "Buscar un contrato", "buscar"], ["obras", "Obras paralizadas"], ["control", "Auditorías"]]],
-    autoridades: ["Autoridades", [["sueldos", "Sueldos"], ["viajes", "Viajes"], ["congreso", "Bancadas", "bancadas"], ["congreso", "Asistencia al Congreso"], ["congreso", "Cómo votan", "votos"], ["leyes", "Proyectos de ley"], ["visitas", "Visitas a Palacio"]]]
+    zona: ["Mi distrito", [["distrito", "Mapa y ficha de tu distrito"], ["entidades", "Hospitales, UGEL y otras entidades"], ["programas", "Programas sociales"]]],
+    plata: ["La plata del Estado", [["gastos", "En qué se gasta"], ["ingresos", "Impuestos"], ["contratos", "Contratos"], ["contratos", "Señales de alerta", "alertas"], ["obras", "Obras paralizadas"], ["control", "Auditorías"], ["gastos", "Qué compra el Estado", "partidas"], ["deuda", "Deuda"], ["gastos", "Años anteriores", "historia"], ["mi-impuesto", "Cuánto aportas tú"]]],
+    autoridades: ["Las autoridades", [["sueldos", "Sueldos"], ["congreso", "Asistencia al Congreso"], ["congreso", "Cómo votan", "votos"], ["congreso", "Bancadas", "bancadas"], ["viajes", "Viajes"], ["leyes", "Proyectos de ley"], ["visitas", "Visitas a Palacio"]]]
   };
   const GRUPO_DE = { inicio: "inicio", fuentes: "fuentes" };
   Object.entries(GRUPOS).forEach(([g, [, secs]]) => secs.forEach(([s]) => (GRUPO_DE[s] = g)));
@@ -2083,7 +2084,7 @@
     if (!def) return;
     $("#subnav-fila").innerHTML = `<span class="subnav__t">${def[0]}</span>` + def[1].map(([s, n, t]) =>
       `<a href="#${s}${t ? "?t=" + t : ""}" data-sec="${s}" data-t="${t || ""}">${n}</a>`).join("") +
-      `<a href="#temas" class="subnav__todo">Ver todo el portal</a>`;
+      `<a href="#temas" class="subnav__todo">Todas las secciones</a>`;
     marcarSubnav();
   }
   // Marca la entrada actual: la de la pestaña abierta si tiene entrada propia; si no, la de la sección.
@@ -2175,6 +2176,7 @@
     });
     pintarSubnav(grupo);
     // Si el destino está dentro de una pestaña, abrirla
+    if (ancla && ancla.tagName === "DETAILS") ancla.open = true;
     const panel = ancla && ancla.closest("[data-panel]");
     if (panel) activarTab(panel.dataset.panel);
     if (ancla) setTimeout(() => ancla.scrollIntoView({ block: "start" }), 50); else window.scrollTo(0, 0);
@@ -2349,7 +2351,7 @@
       const f = new Date(fechas[fechas.length - 1]);
       const chip = $("#chip-act");
       chip.textContent = "Actualizado el " + f.toLocaleDateString("es-PE", { day: "numeric", month: "short", year: "numeric" });
-      chip.title = "Los datos se descargan automáticamente de fuentes oficiales cada lunes";
+      chip.title = "Los datos se descargan solos de fuentes oficiales los lunes, miércoles y viernes";
       chip.hidden = false;
     }
     pintarInicio();
