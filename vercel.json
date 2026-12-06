@@ -1,6 +1,12 @@
 {
   "redirects": [
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "lupa-ciudadana-peru.vercel.app" }],
+      "destination": "https://quipu-peru.vercel.app/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "lupa-ciudadana-peru.vercel.app" }],
       "destination": "https://quipu-peru.vercel.app/:path*",
