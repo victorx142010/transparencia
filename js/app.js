@@ -338,33 +338,31 @@
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
     const S = 1080, c = document.createElement("canvas"); c.width = c.height = S;
     const g = c.getContext("2d");
-    const fondo = "#0e1324", texto = "#f3eee5", suave = "#c4bdb1", rojo = "#ff5c74";
+    // Como una nota de diario: papel hueso, tinta negra, filete doble y la cifra en bermellón
+    const fondo = "#f3efe6", texto = "#1b1a17", suave = "#45413a", rojo = "#a3241b";
+    const serif = `Newsreader, Georgia, serif`, sans = getComputedStyle(document.body).fontFamily;
     g.fillStyle = fondo; g.fillRect(0, 0, S, S);
-    const brillo = g.createRadialGradient(S / 2, 0, 0, S / 2, 0, S * 0.8); brillo.addColorStop(0, "#1a2450"); brillo.addColorStop(1, "rgba(26,36,80,0)");
-    g.fillStyle = brillo; g.fillRect(0, 0, S, S);
-    // Greca escalonada arriba y franja abajo
-    g.fillStyle = rojo;
-    for (let x = 0; x < S; x += 36) { g.fillRect(x, 9, 36, 3); g.fillRect(x + 4.5, 6, 27, 3); g.fillRect(x + 9, 3, 18, 3); g.fillRect(x + 13.5, 0, 9, 3); }
-    g.fillRect(0, S - 12, S, 12);
-    const fam = getComputedStyle(document.body).fontFamily;
+    g.fillStyle = texto;
+    g.fillRect(72, 140, S - 144, 3); g.fillRect(72, 148, S - 144, 1);
+    g.fillRect(72, S - 140, S - 144, 1);
     g.textBaseline = "alphabetic";
-    g.font = `800 40px ${fam}`; g.fillStyle = texto; g.fillText("Lupa", 72, 110);
-    g.fillStyle = rojo; g.fillText("Ciudadana", 72 + g.measureText("Lupa ").width, 110);
-    g.font = `600 30px ${fam}`; g.fillStyle = suave; g.fillText((TEMA_IMPORTANTE[d.tema] || "").toUpperCase(), 72, 200);
+    g.font = `600 46px ${serif}`; g.fillText("Lupa Ciudadana", 72, 112);
+    g.font = `600 24px ${sans}`; g.fillStyle = rojo;
+    g.fillText((TEMA_IMPORTANTE[d.tema] || "").toUpperCase(), 72, 210);
     // Cifra grande
-    g.fillStyle = rojo; let tam = 150; g.font = `800 ${tam}px ${fam}`;
-    while (g.measureText(d.cifra).width > S - 144 && tam > 70) { tam -= 8; g.font = `800 ${tam}px ${fam}`; }
-    g.fillText(d.cifra, 72, 200 + tam);
-    g.font = `600 36px ${fam}`; g.fillStyle = suave; g.fillText(d.cifraTxt || "", 72, 200 + tam + 56);
+    let tam = 150; g.font = `500 ${tam}px ${serif}`;
+    while (g.measureText(d.cifra).width > S - 144 && tam > 70) { tam -= 8; g.font = `500 ${tam}px ${serif}`; }
+    g.fillText(d.cifra, 66, 210 + tam);
+    g.font = `500 32px ${sans}`; g.fillStyle = suave; g.fillText(d.cifraTxt || "", 72, 210 + tam + 52);
     // Titular
-    g.font = `700 50px ${fam}`; g.fillStyle = texto;
-    let y = 200 + tam + 150;
-    const ls = lineas(g, d.titular, S - 144).slice(0, 7);
+    g.font = `500 52px ${serif}`; g.fillStyle = texto;
+    let y = 210 + tam + 140;
+    const ls = lineas(g, d.titular, S - 144).slice(0, 6);
     ls.forEach((l) => { g.fillText(l, 72, y); y += 64; });
     // Fuente y enlace
-    g.font = `500 28px ${fam}`; g.fillStyle = suave;
-    g.fillText(`Fuente: ${d.fuente.nombre}`.slice(0, 70), 72, S - 96);
-    g.fillStyle = texto; g.font = `700 30px ${fam}`; g.fillText(SITIO.replace("https://", "").replace(/\/$/, ""), 72, S - 52);
+    g.font = `400 26px ${sans}`; g.fillStyle = suave;
+    g.fillText(`Fuente: ${d.fuente.nombre}`.slice(0, 70), 72, S - 90);
+    g.fillStyle = texto; g.font = `600 28px ${sans}`; g.fillText(SITIO.replace("https://", "").replace(/\/$/, ""), 72, S - 50);
     return new Promise((ok) => c.toBlob(ok, "image/png"));
   }
   async function compartirTitular(d, boton) {
@@ -2179,7 +2177,7 @@
   // ---------- Tema claro / oscuro (el script del <head> ya puso el inicial) ----------
   function aplicarTema(t, guardar) {
     document.documentElement.dataset.theme = t;
-    const meta = $("#meta-tema"); if (meta) meta.content = t === "dark" ? "#0e1324" : "#f5f3ef";
+    const meta = $("#meta-tema"); if (meta) meta.content = t === "dark" ? "#151412" : "#f3efe6";
     const otro = t === "dark" ? "claro" : "oscuro", b = $("#tema-btn");
     b.setAttribute("aria-label", `Cambiar a tema ${otro}`); b.title = `Cambiar a tema ${otro}`;
     $("use", b).setAttribute("href", t === "dark" ? "#i-sol" : "#i-luna");
@@ -2197,8 +2195,8 @@
   // La sección Congreso cambia de título según la pestaña
   const TEXTOS_CONGRESO = {
     asistencia: [$("#t-congreso").textContent, $("#congreso-intro").innerHTML],
-    votos: ["¿Cómo vota cada congresista?", "Votaciones nominales leídas de las actas oficiales del Pleno de cada cámara."],
-    bancadas: ["¿Cómo está conformado el Congreso?", "Desde 2026 el Congreso tiene dos cámaras: el <strong>Senado</strong> (60) y la <strong>Cámara de Diputados</strong> (130). Aquí ves cuántos asientos tiene cada bancada y quiénes la integran."]
+    votos: ["Cómo vota cada congresista", "Votaciones nominales leídas de las actas oficiales del Pleno de cada cámara."],
+    bancadas: ["Composición del Congreso", "Desde 2026 el Congreso tiene dos cámaras: el <strong>Senado</strong> (60) y la <strong>Cámara de Diputados</strong> (130). Aquí ves cuántos asientos tiene cada bancada y quiénes la integran."]
   };
   function activarTab(clave, enDireccion) {
     const [grupo, parte] = clave.split(":");
@@ -2426,6 +2424,8 @@
       chip.title = "Los datos se descargan solos de fuentes oficiales los lunes, miércoles y viernes";
       chip.hidden = false;
     }
+    const hoy = new Date().toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    $("#fecha-portada").textContent = hoy.charAt(0).toUpperCase() + hoy.slice(1) + " · Datos públicos del Estado peruano";
     pintarInicio();
     pintarIngresos();
     pintarGastos();

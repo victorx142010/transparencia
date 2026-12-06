@@ -91,11 +91,11 @@
     const v = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
     pal = oscuro
       ? { // noche: lo lejano más claro (bruma de luna), lo cercano en silueta
-          lejos: "#2b3566", lejosSombra: "#242d5a", nieve: "#c9d3f2", nieveSombra: "#8e9bd0", cresta: "#dfe5fb",
-          medio: "#202851", medioSombra: "#1b2247", cerca: "#171d3d", cercaSombra: "#131935",
-          suelo: "#2a2a35", ichu: "#5e5038", ichu2: "#7a6847", ichu3: "#463c2c",
-          lana: "#d3a673", sombra: "#a57d52", cara: "#efd9b3", borde: "#070a17", ojo: "#070a17",
-          pezuna: "#3b2c22", pompon: v("--rojo") || "#ff5c74", luna: "#f3eee5", estrella: "#8d98cf", noche: true }
+          lejos: "#34312c", lejosSombra: "#2d2a26", nieve: "#d6cfc2", nieveSombra: "#9d9586", cresta: "#e8e2d6",
+          medio: "#292622", medioSombra: "#24221e", cerca: "#201e1b", cercaSombra: "#1c1a17",
+          suelo: "#2c2924", ichu: "#5e5038", ichu2: "#7a6847", ichu3: "#463c2c",
+          lana: "#d3a673", sombra: "#a57d52", cara: "#efd9b3", borde: "#0b0a09", ojo: "#0b0a09",
+          pezuna: "#3b2c22", pompon: v("--rojo") || "#ff5c74", luna: "#f3eee5", estrella: "#7d7667", noche: true }
       : { // día: bruma azulada lejos, puna dorada cerca
           lejos: "#cfcbc2", lejosSombra: "#c2bdb2", nieve: "#ffffff", nieveSombra: "#dfe2ea", cresta: "#b9bfcd",
           medio: "#cfc7b6", medioSombra: "#c2b9a6", cerca: "#bdb197", cercaSombra: "#aea188",
