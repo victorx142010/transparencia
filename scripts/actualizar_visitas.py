@@ -63,7 +63,7 @@ def main():
     else:
         inicio = DESDE
 
-    # Prueba rápida: si la web no responde (está caída o bloquea conexiones automáticas), no tiene
+    # Prueba rápida: si la web no responde (desde nov. 2026 solo acepta conexiones desde el Perú), no tiene
     # sentido insistir día por día (antes eso costaba ~4.5 min por día pendiente). Se conservan los
     # datos guardados y se vuelve a intentar en la próxima actualización.
     try:

@@ -1228,7 +1228,7 @@
         $("#visitas-intro").after(aviso);
       }
       const ult = VIS.caida.ultimoIntento ? fechaLarga(VIS.caida.ultimoIntento.slice(0, 10)) : "";
-      aviso.innerHTML = `<strong>La web de visitas de Presidencia no responde desde el ${fechaLarga(VIS.caida.desde)}.</strong> Mostramos lo registrado hasta el ${fechaLarga(VIS.hasta)}. Lo volvemos a intentar cada lunes, miércoles y viernes${ult ? ` (último intento: ${ult})` : ""}; cuando vuelva, se completan los días que faltan.`;
+      aviso.innerHTML = `<strong>Desde el ${fechaLarga(VIS.caida.desde)}, la web de visitas de Presidencia solo acepta conexiones desde el Perú</strong>, y nuestra actualización automática corre en servidores del extranjero. Por eso mostramos lo registrado hasta el ${fechaLarga(VIS.hasta)}. Lo volvemos a intentar cada lunes, miércoles y viernes${ult ? ` (último intento: ${ult})` : ""}; en cuanto podamos leerla, se completan los días que faltan.`;
     } else if (aviso) aviso.remove();
     const ultSem = VIS.semanas[VIS.semanas.length - 1];
     const dias = (new Date(VIS.hasta) - new Date(VIS.desde)) / 864e5 + 1;
