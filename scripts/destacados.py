@@ -133,7 +133,7 @@ def gasto(f, hoy):
     pasado = round(100 * hoy.timetuple().tm_yday / 365)
     semanas = max(0, (date(anio, 12, 31) - hoy).days // 7)
     if hoy.month >= 9 and semanas:
-        titular = f"Quedan {semanas} semanas para cerrar {anio} y {bonito(p)} solo gastó el {pct}% de su presupuesto."
+        titular = f"{'Queda 1 semana' if semanas == 1 else f'Quedan {semanas} semanas'} para cerrar {anio} y {bonito(p)} solo gastó el {pct}% de su presupuesto."
     else:
         titular = f"Ya pasó el {pasado}% del año y {bonito(p)} solo gastó el {pct}% de su presupuesto."
     return {

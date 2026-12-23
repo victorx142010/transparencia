@@ -243,6 +243,112 @@
     pintarImportante(R.destacados || []);
   }
 
+  // ---------- CÓMO VAMOS (tablero) ----------
+  const mesLargo = (iso) => { const [y, m] = iso.split("-"); return `${MESES_LARGO[+m - 1]} de ${y}`; };
+  const cuando = (iso) => (iso.length > 7 ? fechaLarga(iso) : `${MESES[+iso.slice(5, 7) - 1]} ${iso.slice(0, 4)}`);
+  const tiempo = (iso) => Date.parse(iso.length > 7 ? iso : iso + "-15");
+  const nf2 = new Intl.NumberFormat("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  // mejor: hacia dónde es mejor (1 = que suba, -1 = que baje, 0 = no se juzga)
+  function veredicto(base, ultimo, mejor, margen) {
+    const d = ultimo - base;
+    if (Math.abs(d) < margen) return ["igual", "Casi igual"];
+    if (!mejor) return ["neutro", d > 0 ? "▲ Subió" : "▼ Bajó"];
+    return Math.sign(d) === mejor ? ["mejor", "✓ Mejoró"] : ["peor", "! Empeoró"];
+  }
+  function tarjetasVamos() {
+    const I = TAB.indicadores, t = [];
+    const comparado = (x, f) => `Al empezar el gobierno: <strong>${f(x.base[1])}</strong> (${cuando(x.base[0])}).${x.haceUnAnio ? ` Hace un año: ${f(x.haceUnAnio[1])}.` : ""}`;
+    const porc = (n) => nf1.format(n) + "%", sol = (n) => "S/ " + nf2.format(n);
+    if (I.precios && I.precios.base) t.push({ id: "precios", grupo: "casa", corto: "Precios", pregunta: "¿Suben los precios?", x: I.precios, f: porc, v: veredicto(I.precios.base[1], I.precios.ultimo[1], -1, 0.15),
+      que: `más caro que hace un año, en promedio (${cuando(I.precios.ultimo[0])})`, texto: comparado(I.precios, porc) + " La meta del Banco Central es entre 1% y 3%.", serie: "Alza de precios en 12 meses", quien: "BCRP, con datos del INEI" });
+    if (I.pbi && I.pbi.base) t.push({ id: "pbi", grupo: "casa", corto: "Economía", pregunta: "¿Crece la economía?", x: I.pbi, f: porc, v: veredicto(I.pbi.base[1], I.pbi.ultimo[1], 1, 0.15),
+      que: `de crecimiento frente al mismo mes del año anterior (${cuando(I.pbi.ultimo[0])})`, texto: comparado(I.pbi, porc) + " Varía bastante de un mes a otro.", serie: "Crecimiento del PBI", quien: "BCRP, con datos del INEI" });
+    if (I.empleo && I.empleo.base) t.push({ id: "empleo", grupo: "casa", corto: "Desempleo", pregunta: "¿Hay trabajo?", x: I.empleo, f: porc, v: veredicto(I.empleo.base[1], I.empleo.ultimo[1], -1, 0.15),
+      que: `de quienes buscan trabajar no encuentran empleo (${cuando(I.empleo.ultimo[0])})`, texto: comparado(I.empleo, porc) + " No dice si el trabajo es formal o bien pagado.", serie: "Desempleo en Lima", quien: "BCRP, con datos del INEI" });
+    if (I.dolar && I.dolar.base) t.push({ id: "dolar", grupo: "casa", corto: "Dólar", pregunta: "¿A cuánto está el dólar?", x: I.dolar, f: sol, v: veredicto(I.dolar.base[1], I.dolar.ultimo[1], 0, 0.02),
+      que: `por dólar entre bancos (${cuando(I.dolar.ultimo[0])})`, texto: comparado(I.dolar, sol) + " En la calle el precio es un poco distinto.", serie: "Soles por dólar", quien: "BCRP" });
+    if (I.impuestos) { const x = I.impuestos, un = x.desde === x.hasta; t.push({ id: "impuestos", grupo: "estado", corto: "Impuestos", pregunta: "¿Entra más dinero en impuestos?", x, f: millones, v: veredicto(0, x.variacion, 0, 0.5),
+      cifra: (x.variacion > 0 ? "+" : "") + porc(x.variacion), que: `frente a los mismos meses del año anterior (${un ? cuando(x.hasta) : `${cuando(x.desde)} a ${cuando(x.hasta)}`})`,
+      texto: `Se recaudaron <strong>${millones(x.total)}</strong>; un año antes, ${millones(x.anterior)}. Una parte del aumento se debe a que los precios también subieron.`, serie: "Impuestos recaudados al mes", quien: "BCRP, con datos de SUNAT", mas: ["#ingresos", "Ver de qué impuestos viene"] }); }
+    if (I.presupuesto) { const x = I.presupuesto; t.push({ id: "presupuesto", grupo: "estado", corto: "Presupuesto", pregunta: "¿Se usa el presupuesto?", x, f: porc, cifra: porc(x.avance),
+      que: `del presupuesto de ${x.anio} ya se gastó (${cuando(x.corte)})`, texto: "El presupuesto es anual: se cierra el 31 de diciembre.",
+      barras: [["Todo el Estado", x.avance], ...(x.inversion != null ? [["Obras y equipos", x.inversion]] : []), ...x.niveles.map(([n, v]) => [({ "GOBIERNO NACIONAL": "Gobierno nacional", "GOBIERNOS REGIONALES": "Regiones", "GOBIERNOS LOCALES": "Municipalidades" })[n] || bonito(n), v])],
+      quien: "MEF", mas: ["#gastos", "Ver en qué se gasta"] }); }
+    if (I.deuda) { const x = I.deuda; t.push({ id: "deuda", grupo: "estado", corto: "Deuda", pregunta: "¿Cuánto debe el Estado?", x, f: millones, v: veredicto(x.base[1], x.ultimo[1], 0, x.base[1] * 0.002), cifra: millones(x.ultimo[1]),
+      que: `a ${mesLargo(x.ultimo[0])}: ${soles((x.ultimo[1] * 1e6) / D.poblacion)} por cada peruano`, texto: `Antes de empezar el gobierno: <strong>${millones(x.base[1])}</strong> (${cuando(x.base[0])}). La diferencia es de ${millones(Math.abs(x.ultimo[1] - x.base[1]))}.`,
+      serie: "Deuda pública total", quien: "BCRP", mas: ["#deuda", "Ver a quién se le debe"] }); }
+    if (I.leyes) { const x = I.leyes; t.push({ id: "leyes", grupo: "estado", corto: "Leyes", pregunta: "¿Cuántas leyes salen?", x, cifra: nf0.format(x.leyes),
+      que: `${x.leyes === 1 ? "ley publicada" : "leyes publicadas"} desde que empezó este Congreso (${cuando(x.corte)})`, texto: `Se han presentado <strong>${nf0.format(x.propuestas)} propuestas</strong>. Además se publicaron ${nf0.format(x.resoluciones)} resoluciones, como permisos de viaje o reglamentos, que no son leyes.`,
+      lista: x.lista, quien: "Congreso", mas: ["#leyes", "Ver los proyectos de ley"] }); }
+    return t;
+  }
+  // Línea de tendencia: gris antes del 28 de julio y roja después. Al pasar el dedo o el mouse
+  // (o con las flechas del teclado) se lee cada dato.
+  function lineaVamos(k) {
+    const s = k.x.serie, W = 300, H = 84, ini = tiempo(TAB.inicio);
+    const t0 = tiempo(s[0][0]), t1 = tiempo(s[s.length - 1][0]), vs = s.map((p) => p[1]);
+    const min = Math.min(...vs), max = Math.max(...vs), rango = max - min || 1;
+    const X = (iso) => ((typeof iso === "number" ? iso : tiempo(iso)) - t0) / (t1 - t0) * W, Y = (v) => 8 + (1 - (v - min) / rango) * (H - 16);
+    const pt = (p) => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`;
+    const corte = s.reduce((a, p, i) => (tiempo(p[0]) <= ini ? i : a), 0);
+    const u = s[s.length - 1], xi = X(ini);
+    return `<div class="linea" data-linea="${k.id}" tabindex="0" role="group" aria-label="${esc(k.serie)}, de ${cuando(s[0][0])} a ${cuando(u[0])}. Usa las flechas para leer cada dato.">
+      <p class="linea__lee"><span>${esc(k.serie)}</span> <output class="linea__dato"></output></p>
+      <div class="linea__caja"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+        <line class="linea__base" x1="0" x2="${W}" y1="${H - 1}" y2="${H - 1}"/><line class="linea__inicio" x1="${xi}" x2="${xi}" y1="0" y2="${H}"/>
+        <polyline class="linea__antes" points="${s.slice(0, corte + 1).map(pt).join(" ")}"/><polyline class="linea__ahora" points="${s.slice(corte).map(pt).join(" ")}"/></svg>
+        <i class="linea__punto" style="left:${(X(u[0]) / W) * 100}%;top:${(Y(u[1]) / H) * 100}%"></i></div>
+      <p class="linea__eje" aria-hidden="true"><span>${cuando(s[0][0].slice(0, 7))}</span><span class="linea__marca${xi / W > 0.92 ? " linea__marca--fin" : ""}" style="left:${(xi / W) * 100}%">28 jul</span>${xi / W < 0.7 ? `<span>${cuando(u[0].slice(0, 7))}</span>` : ""}</p></div>
+      <details class="linea__tabla"><summary>Ver las cifras</summary><table><thead><tr><th scope="col">Fecha</th><th scope="col">${esc(k.serie)}</th></tr></thead><tbody>${s.slice().reverse().map((p) => `<tr><td>${cuando(p[0])}</td><td>${k.f(p[1])}</td></tr>`).join("")}</tbody></table></details>`;
+  }
+  function activarLinea(caja, k) {
+    const s = k.x.serie, plano = $(".linea__caja", caja), punto = $(".linea__punto", caja), dato = $(".linea__dato", caja);
+    const t0 = tiempo(s[0][0]), t1 = tiempo(s[s.length - 1][0]), vs = s.map((p) => p[1]), min = Math.min(...vs), rango = Math.max(...vs) - min || 1;
+    let i = s.length - 1;
+    const pon = (n) => {
+      i = Math.max(0, Math.min(s.length - 1, n));
+      punto.style.left = ((tiempo(s[i][0]) - t0) / (t1 - t0)) * 100 + "%";
+      punto.style.top = ((8 + (1 - (s[i][1] - min) / rango) * 68) / 84) * 100 + "%";
+      dato.textContent = `${cuando(s[i][0])}: ${k.f(s[i][1])}`;
+    };
+    pon(i);
+    const cerca = (ev) => {
+      const r = plano.getBoundingClientRect(), t = t0 + ((ev.clientX - r.left) / r.width) * (t1 - t0);
+      pon(s.reduce((a, p, n) => (Math.abs(tiempo(p[0]) - t) < Math.abs(tiempo(s[a][0]) - t) ? n : a), 0));
+    };
+    plano.addEventListener("pointermove", cerca);
+    plano.addEventListener("pointerdown", cerca);
+    plano.addEventListener("pointerleave", () => pon(s.length - 1));
+    caja.addEventListener("keydown", (ev) => {
+      const n = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: s.length - 1 }[ev.key];
+      if (n !== undefined) { ev.preventDefault(); pon(n); }
+    });
+  }
+  function pintarVamos() {
+    if (!TAB) { $("#vamos-intro").textContent = "No se pudieron cargar los indicadores. Vuelve a intentarlo en un momento."; return; }
+    const todas = tarjetasVamos();
+    const sel = (v) => (v ? `<span class="juicio juicio--${v[0]}">${v[1]}</span>` : "");
+    const cifra = (k) => k.cifra || k.f(k.x.ultimo[1]);
+    // Una frase por indicador que cambió; los que siguen casi igual no se nombran
+    const FRASE = { precios: { mejor: "los precios suben más lento", peor: "los precios suben más rápido" },
+      pbi: { mejor: "la economía crece más", peor: "la economía crece menos" }, empleo: { mejor: "hay menos desempleo", peor: "hay más desempleo" } };
+    const frases = todas.filter((k) => FRASE[k.id] && FRASE[k.id][k.v[0]]).map((k) => `<strong>${FRASE[k.id][k.v[0]]}</strong>`);
+    const junta = frases.length > 1 ? frases.slice(0, -1).join(", ") + " y " + frases[frases.length - 1] : frases[0];
+    $("#vamos-intro").innerHTML = `Desde que empezó este gobierno, el 28 de julio de 2026, ${junta || "los precios, la economía y el empleo siguen casi igual"}.`;
+    for (const g of ["casa", "estado"]) $("#vamos-" + g).innerHTML = todas.filter((k) => k.grupo === g).map((k) => `<article class="indicador" id="vamos-${k.id}">
+      <div class="indicador__cab"><h3>${k.pregunta}</h3>${sel(k.v)}</div>
+      <p class="indicador__cifra">${cifra(k)}</p><p class="indicador__que">${k.que}</p><p class="indicador__texto">${k.texto}</p>
+      ${k.serie ? lineaVamos(k) : ""}
+      ${k.barras ? `<ul class="avances">${k.barras.map(([n, v]) => `<li><span>${esc(n)}</span><b>${nf1.format(v)}%</b><i><i style="width:${Math.min(100, v)}%"></i></i></li>`).join("")}</ul>` : ""}
+      ${k.lista && k.lista.length ? `<details class="linea__tabla" open><summary>Las leyes publicadas</summary><ul class="indicador__leyes">${k.lista.slice(0, 8).map(([n, num]) => `<li><a href="#leyes?q=${encodeURIComponent(num)}">${esc(fraseL(n.replace(/^PROYECTO DE /i, "")).replace(/\(cpap\)/i, "(CPAP)").replace(/ perú\b/g, " Perú"))}</a></li>`).join("")}</ul></details>` : ""}
+      <p class="indicador__pie">${k.mas ? `<a href="${k.mas[0]}">${k.mas[1]} →</a>` : ""}<span>Fuente: <a href="${esc(k.x.fuente)}" target="_blank" rel="noopener">${k.quien} ↗</a></span></p></article>`).join("");
+    todas.filter((k) => k.serie).forEach((k) => activarLinea($(`[data-linea="${k.id}"]`), k));
+    // Avance en la portada
+    const enInicio = ["precios", "pbi", "empleo", "presupuesto"].map((id) => todas.find((k) => k.id === id)).filter(Boolean);
+    $("#vamos-inicio-fila").innerHTML = enInicio.map((k) => `<div><dt>${k.corto}</dt><dd><b>${cifra(k)}</b>${k.x.base ? `<small>${k.f(k.x.base[1])} al empezar</small>` : `<small>gastado en ${k.x.anio}</small>`}${sel(k.v)}</dd></div>`).join("");
+    $("#vamos-inicio").hidden = !enInicio.length;
+  }
+
   // ---------- Glosario donde se lee ----------
   // Las palabras difíciles se subrayan con puntos y, al tocarlas, muestran su explicación ahí mismo.
   // Se marca solo la primera aparición en cada párrafo, para no llenar el texto de subrayados.
@@ -1522,6 +1628,7 @@
       { nombre: "Actas del Pleno de la Cámara de Diputados", url: "https://diputados.congreso.gob.pe/", que: "De aquí se lee la asistencia de los diputados." },
       { nombre: "Registro de visitas del Despacho Presidencial", url: "https://consulta-visitas.presidencia.gob.pe/", que: "Visitas a Palacio de Gobierno, día por día." },
       { nombre: "BCRP — Ingresos tributarios del Gobierno Central", url: "https://estadisticas.bcrp.gob.pe/estadisticas/series/mensuales/ingresos-tributarios-del-gobierno-central", que: "Recaudación mensual por impuesto, con datos de SUNAT y MEF. De aquí sale la sección de impuestos." },
+      { nombre: "BCRP — Precios, PBI, empleo y tipo de cambio", url: "https://estadisticas.bcrp.gob.pe/estadisticas/series/", que: "Series del INEI y del Banco Central. De aquí sale el tablero «Cómo vamos»." },
       { nombre: "Portal de Transparencia Estándar — Personal", url: "https://www.transparencia.gob.pe/", que: "Planilla mensual de cada entidad. De aquí sale el buscador de sueldos por persona." },
       { nombre: "Sistema de Proposiciones Legislativas", url: "https://wb2server.congreso.gob.pe/spley-portal/", que: "Todos los proyectos de ley del Congreso y su estado." },
       { nombre: "SUNAT — Estadísticas y estudios", url: "https://www.sunat.gob.pe/estadisticasestudios/", que: "Notas tributarias y reportes de recaudación." },
@@ -2099,7 +2206,7 @@
     plata: ["El dinero del Estado", [["gastos", "En qué se gasta"], ["ingresos", "Impuestos"], ["contratos", "Contratos"], ["contratos", "Señales de alerta", "alertas"], ["obras", "Obras paralizadas"], ["control", "Auditorías"], ["gastos", "Qué compra el Estado", "partidas"], ["deuda", "Deuda"], ["gastos", "Años anteriores", "historia"], ["mi-impuesto", "Cuánto aportas tú"]]],
     autoridades: ["Las autoridades", [["sueldos", "Sueldos"], ["congreso", "Asistencia al Congreso"], ["congreso", "Cómo votan", "votos"], ["congreso", "Bancadas", "bancadas"], ["viajes", "Viajes"], ["leyes", "Proyectos de ley"], ["visitas", "Visitas a Palacio"]]]
   };
-  const GRUPO_DE = { inicio: "inicio", fuentes: "fuentes" };
+  const GRUPO_DE = { inicio: "inicio", fuentes: "fuentes", "como-vamos": "como-vamos" };
   Object.entries(GRUPOS).forEach(([g, [, secs]]) => secs.forEach(([s]) => (GRUPO_DE[s] = g)));
   function pintarSubnav(grupo) {
     const box = $("#subnav"), def = GRUPOS[grupo];
@@ -2349,6 +2456,7 @@
 
   // ---------- Buscador general ----------
   const SECCIONES = [
+    ["Cómo vamos: indicadores del gobierno", "#como-vamos", "tablero dashboard indicadores kpi gobierno inflacion precios pbi economia desempleo empleo trabajo dolar tipo de cambio"],
     ["Impuestos", "#ingresos", "impuestos recaudacion igv renta sunat"], ["Gastos del presupuesto", "#gastos", "gastos presupuesto educacion salud transporte"],
     ["¿Qué se compra?", "#gastos-partidas", "partidas compras pasajes publicidad combustible"], ["Mi impuesto (calculadora)", "#mi-impuesto", "calculadora mi impuesto cuanto pago"],
     ["Hospitales, UGEL y otras entidades", "#entidades", "municipio municipalidad region ugel hospital entidad ministerio"], ["Contratos", "#contratos", "contratos empresas proveedores licitacion"],
@@ -2405,7 +2513,7 @@
 
   // ---------- Arranque ----------
   // Datos que se descargan solo cuando hacen falta: [archivo, qué hacer al llegar]
-  let RES = null, todoListo = false;
+  let RES = null, TAB = null, todoListo = false;
   const FUENTES = {
     congreso: ["congreso.json", (d) => { CONG = d && d.camaras ? d : null; pintarCongreso(); if (!$('[data-panel="congreso:bancadas"]').hidden) pintarBancadas(); }],
     visitas: ["visitas.json", (d) => { VIS = d && d.semanas ? d : null; pintarVisitas(); }],
@@ -2432,8 +2540,8 @@
 
   (async function iniciar() {
     // Primero lo liviano: presupuesto, recaudación y el resumen de la portada (~40 KB en total)
-    const [mef, rec, res] = await Promise.all(["presupuesto.json", "recaudacion.json", "resumen.json"].map(cargar));
-    RES = res;
+    const [mef, rec, res, tab] = await Promise.all(["presupuesto.json", "recaudacion.json", "resumen.json", "tablero.json"].map(cargar));
+    RES = res; TAB = tab && tab.indicadores ? tab : null;
     REC = rec; ING = modeloIngresos(rec);
     PR = modeloPresupuesto(mef);
     try { const v = localStorage.getItem("vistaGastos"); if (v === "arbol") { vista = "arbol"; $$("[data-vista]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.vista === "arbol"))); } } catch (e) {}
@@ -2448,6 +2556,7 @@
     const hoy = new Date().toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
     $("#fecha-portada").textContent = hoy.charAt(0).toUpperCase() + hoy.slice(1) + " · Datos públicos del Estado peruano";
     pintarInicio();
+    try { pintarVamos(); } catch (e) { console.error("No se pudo mostrar el tablero", e); }
     pintarIngresos();
     pintarGastos();
     $("#buscadores").innerHTML = enlacesHTML(D.buscadoresOficiales);

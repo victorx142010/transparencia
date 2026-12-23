@@ -25,6 +25,7 @@ scripts/                   Scrapers en Python
 
 | Sección | Fuente oficial | Script | Archivo |
 |---|---|---|---|
+| Tablero «Cómo vamos» (precios, PBI, empleo, dólar, impuestos, presupuesto, deuda y leyes) | API de BCRPData y los archivos de los demás robots | `actualizar_tablero.py` | `data/tablero.json` |
 | Impuestos | API de BCRPData: ingresos tributarios del Gobierno Central (datos de SUNAT y MEF), mensual | `actualizar_recaudacion.py` | `data/recaudacion.json` |
 | Gastos: por función, por entidad (~2,900 unidades ejecutoras), por partida específica y por proyecto (CUI) | MEF — Datos Abiertos, *Presupuesto y Ejecución de Gasto* (CSV diario de ~2.6 GB) | `actualizar_presupuesto.py` | `data/presupuesto.json`, `data/gasto/`, `data/entidades.json`, `data/entidades/`, `data/partidas.json` |
 | Contratos y proveedores | OECE — Portal de Contrataciones Abiertas (OCDS, paquetes CSV mensuales). Si el OECE bloquea al robot en la nube, usa el espejo mensual de [Open Contracting](https://data.open-contracting.org/en/publication/135) | `actualizar_contratos.py` | `data/contratos.json`, `data/contratos/<mes>.json` |
