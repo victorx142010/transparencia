@@ -15,7 +15,7 @@ from destacados import destacados
 
 def asistencia(camara):
     """Igual que resumenCamara() en js/app.js: % de presencias sobre el total de registros."""
-    ses = (camara or {}).get("sesiones") or []
+    ses = [s for s in (camara or {}).get("sesiones") or [] if s.get("comprobable", True)]
     pres = sum(s.get("presentes", 0) for s in ses)
     tot = sum(s.get("presentes", 0) + s.get("licencias", 0) + s.get("ausentes", 0) for s in ses)
     return round(100 * pres / tot, 1) if tot else None

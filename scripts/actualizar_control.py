@@ -17,6 +17,7 @@ Uso:  python scripts/actualizar_control.py [--anios 2025,2026] [--completo]
 """
 import argparse
 import json
+import re
 import sys
 import time
 from collections import Counter, defaultdict
@@ -51,11 +52,16 @@ def es_detalle(r):
 def resumir(informes, con_resp, tipos, por_ent, anios, hoy):
     detalle = [r for r in informes if es_detalle(r)]
     por_mod = Counter(r[6] for r in informes)
-    por_dist = defaultdict(lambda: [0, 0])
+    # Por distrito: informes, con responsables y, de esos, cuántos son de la propia municipalidad
+    # (en el distrito también hay hospitales, UGEL, etc. que no dependen de ella)
+    por_dist = defaultdict(lambda: [0, 0, 0, 0])
     for r in informes:
         x = por_dist[f"{r[2]}|{r[3]}|{r[4]}"]
         x[0] += 1
         x[1] += r[7] > 0
+        if re.match(r"MUNICIPALIDAD (DISTRITAL|PROVINCIAL|METROPOLITANA)", r[1]):
+            x[2] += 1
+            x[3] += r[7] > 0
     return {
         "actualizado": hoy.isoformat(timespec="minutes"),
         "fuente": "https://buscadorinformes.contraloria.gob.pe/BuscadorCGR/Informes/inicio.html",

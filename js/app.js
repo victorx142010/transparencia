@@ -1158,11 +1158,12 @@
   // ---------- CONGRESO ----------
   let camara = "senado";
   function resumenCamara(c) {
+    const utiles = c.sesiones.filter((s) => s.comprobable !== false); // con votaciones para cruzar la lista
     const ses = c.sesiones.length;
-    const pres = c.sesiones.reduce((a, s) => a + s.presentes, 0);
-    const tot = c.sesiones.reduce((a, s) => a + s.presentes + s.licencias + s.ausentes, 0);
-    const aus = c.sesiones.reduce((a, s) => a + s.ausentes, 0);
-    return { ses, prom: tot ? (100 * pres) / tot : 0, aus, perfectos: c.miembros.filter((m) => m.presente === m.sesiones).length };
+    const pres = utiles.reduce((a, s) => a + s.presentes, 0);
+    const tot = utiles.reduce((a, s) => a + s.presentes + s.licencias + s.ausentes, 0);
+    const aus = utiles.reduce((a, s) => a + s.ausentes, 0);
+    return { ses, utiles: utiles.length, prom: tot ? (100 * pres) / tot : 0, aus, perfectos: c.miembros.filter((m) => m.presente === m.sesiones).length };
   }
   function pintarCongreso() {
     if (!CONG) {
@@ -1174,12 +1175,12 @@
     const r = resumenCamara(c);
     $("#congreso-kpis").innerHTML = [
       ["Sesiones del Pleno analizadas", nf0.format(r.ses), c.sesiones.length ? `del ${fechaCorta(c.sesiones[0].fecha)} al ${fechaLarga(c.sesiones[c.sesiones.length - 1].fecha)}` : ""],
-      ["Asistencia promedio", nf1.format(r.prom) + "%", "al inicio de cada sesión"],
+      ["Asistencia promedio", nf1.format(r.prom) + "%", r.utiles < r.ses ? `en las ${r.utiles} sesiones con votaciones en el acta` : "al pasar lista, votando o interviniendo"],
       ["Ausencias sin licencia", nf0.format(r.aus), `${r.perfectos} integrantes no faltaron a ninguna`]
     ].map(([l, v, e]) => `<div class="kpi"><p class="kpi__label">${l}</p><p class="kpi__valor">${v}</p><p class="kpi__extra">${e}</p></div>`).join("");
     pintarListaCongreso();
     $("#sesiones-congreso").innerHTML = `<table class="tabla"><thead><tr><th>Sesión</th><th>Fecha</th><th>Presentes</th><th>Licencia</th><th>Ausentes</th><th>Acta</th></tr></thead><tbody>` +
-      [...c.sesiones].reverse().map((s) => `<tr><td>${s.numero}.ª</td><td>${fechaLarga(s.fecha)}</td><td>${s.presentes}</td><td>${s.licencias}</td><td>${s.ausentes}</td><td><a href="${esc(s.url)}" target="_blank" rel="noopener">PDF ↗</a></td></tr>`).join("") +
+      [...c.sesiones].reverse().map((s) => `<tr><td>${s.numero}.ª</td><td>${fechaLarga(s.fecha)}</td><td>${s.presentes}${s.tarde ? ` <small>(${s.tarde} tras la lista)</small>` : ""}</td><td>${s.licencias}</td><td>${s.comprobable === false ? `<small>${s.ausentes} al pasar lista; sin votos para comprobar</small>` : s.ausentes}</td><td><a href="${esc(s.url)}" target="_blank" rel="noopener">PDF ↗</a></td></tr>`).join("") +
       "</tbody></table>";
     $("#congreso-fuente").innerHTML = `Fuente: actas oficiales del Pleno publicadas en <a href="${esc(c.fuente)}" target="_blank" rel="noopener">${esc(c.fuente.replace("https://", ""))}</a>. Solo se cuentan las actas ya publicadas; suele haber semanas de retraso. Actualizado: ${new Date(CONG.actualizado).toLocaleDateString("es-PE")}.`;
   }
@@ -1192,14 +1193,14 @@
     else if (orden === "asistencia") lista.sort((a, b) => b.pct - a.pct || a.ausente - b.ausente);
     else lista.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
     const quien = camara === "senado" ? "Senador(a)" : "Diputado(a)";
-    const pocas = c.sesiones && c.sesiones.length < 15
-      ? `<p class="aviso-linea">Con solo ${pl(c.sesiones.length, "sesión", "sesiones")} registradas, una o dos faltas cambian mucho el porcentaje. Léelo como un primer dato, no como un juicio.</p>` : "";
+    const pocas = c.sesiones && resumenCamara(c).utiles < 15
+      ? `<p class="aviso-linea">Con solo ${pl(resumenCamara(c).utiles, "sesión", "sesiones")} que se pueden comprobar, una o dos faltas cambian mucho el porcentaje. Léelo como un primer dato, no como un juicio.</p>` : "";
     const filas = lista.map((m) => {
       const w = (n) => ((n / m.sesiones) * 100).toFixed(1);
       return `<div class="asis">
         <div class="asis__top"><span class="asis__nombre"><a href="${enlaceCongresista(camara, m.nombre)}">${esc(m.nombre)}</a><small>${quien}${m.bancada ? " · " + esc(m.bancada) : ""}</small></span><span class="asis__pct">${nf0.format(m.pct)}%</span></div>
         <div class="asis__barra" aria-hidden="true"><span class="a-pre" style="width:${w(m.presente)}%"></span><span class="a-lic" style="width:${w(m.licencia + m.otro)}%"></span><span class="a-aus" style="width:${w(m.ausente)}%"></span></div>
-        <p class="asis__txt">Asistió a ${m.presente} de ${m.sesiones} · ${m.licencia ? `${m.licencia} con licencia · ` : ""}<strong class="${m.ausente ? "rojo" : ""}">${m.ausente} ausencia${m.ausente === 1 ? "" : "s"}</strong></p>
+        <p class="asis__txt">Asistió a ${m.presente} de ${m.sesiones}${m.tarde ? ` (en ${m.tarde} no estaba al pasar lista, pero participó)` : ""} · ${m.licencia ? `${m.licencia} con licencia · ` : ""}<strong class="${m.ausente ? "rojo" : ""}">${m.ausente} ausencia${m.ausente === 1 ? "" : "s"}</strong></p>
       </div>`;
     });
     $("#lista-congreso").innerHTML = lista.length ? pocas + (q ? filas.join("") : corta(filas, 12)) : '<p class="vacio">No encontramos ese apellido.</p>';
@@ -2042,15 +2043,15 @@
       ${cabeceraFicha(esc(propio(nombreCompleto)), `${cargo}${f && f.distrito ? ` · ${esc(f.distrito)}` : ""}`,
         f ? `<p class="ficha__sub"><i class="punto" style="background:${colorBancada(f.bancada)}"></i>${esc(f.bancada)}${f.partido && f.partido !== f.bancada ? ` · postuló por ${esc(f.partido)}` : ""} · <a href="${esc(f.url)}" target="_blank" rel="noopener">Ficha oficial ↗</a></p>` : "")}
       <div class="kpis kpis--4">${[
-        ["Asistencia al Pleno", m ? `${nf0.format(m.pct)}%` : "—", m ? `fue a ${m.presente} de ${m.sesiones} sesiones` : "sin actas leídas"],
-        ["Faltas sin justificar", m ? nf0.format(m.ausente) : "—", m && m.licencia ? `y ${pl(m.licencia, "falta")} con licencia` : "sin licencia registrada"],
+        ["Asistencia al Pleno", m ? `${nf0.format(m.pct)}%` : "—", m ? `fue a ${m.presente} de ${m.sesiones} sesiones${m.tarde ? `; en ${m.tarde} no estaba al pasar lista` : ""}` : "sin actas leídas"],
+        ["Ausencias sin licencia", m ? nf0.format(m.ausente) : "—", m && m.licencia ? `y ${pl(m.licencia, "sesión", "sesiones")} con licencia` : "ni al pasar lista ni votando"],
         ["Votaciones", nf0.format((v.favor || 0) + (v.contra || 0) + (v.abstencion || 0)), `${nf0.format(v.favor || 0)} a favor · ${nf0.format(v.contra || 0)} en contra · ${nf0.format(v.abstencion || 0)} abst.`],
         ["Proyectos de ley", nf0.format(principal.length), `como autor principal · firmó ${nf0.format(proys.length)} en total`]
       ].map(kpiHTML).join("")}</div>
       ${m && m.sesiones ? `<div class="asis__barra asis__barra--grande" aria-label="Asistencia: ${m.presente} presente, ${m.licencia + m.otro} con licencia, ${m.ausente} ausente"><span class="a-pre" style="width:${(m.presente / m.sesiones) * 100}%"></span><span class="a-lic" style="width:${((m.licencia + m.otro) / m.sesiones) * 100}%"></span><span class="a-aus" style="width:${(m.ausente / m.sesiones) * 100}%"></span></div>` : ""}
       <div class="dos-col dos-col--plano">
         <div><h2 class="exp-sub">Cómo votó en las últimas votaciones</h2>
-          ${vs.length ? `<ul class="ficha__lista">${vs.slice(0, 8).map(([x, s]) => `<li><span class="${s ? voto[s][0] : "voto"}">${s ? voto[s][1] : "No votó"}</span><span>${esc(fraseL(x.titulo).slice(0, 140))}</span><small>${fechaLarga(x.fecha)}</small></li>`).join("")}</ul>
+          ${vs.length ? `<ul class="ficha__lista">${vs.slice(0, 8).map(([x, s]) => `<li><span class="${s ? voto[s][0] : "voto"}">${s ? voto[s][1] : "Sin voto registrado"}</span><span>${esc(fraseL(x.titulo).slice(0, 140))}</span><small>${fechaLarga(x.fecha)}</small></li>`).join("")}</ul>
           <p><a href="#congreso?t=votos&c=${cam}">Ver todas las votaciones →</a></p>` : '<p class="vacio">Aún no hay votaciones leídas.</p>'}</div>
         <div><h2 class="exp-sub">Proyectos de ley que presentó</h2>
           ${principal.length ? `<ul class="ficha__lista">${principal.slice(0, 6).map((x) => `<li><span class="etapa etapa--inicio">${esc(bonito(x.estado))}</span><span><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(fraseL(x.titulo).slice(0, 140))}</a></span><small>${fechaLarga(x.fecha)}</small></li>`).join("")}</ul>` : '<p class="vacio">No figura como autor principal de ningún proyecto todavía.</p>'}
@@ -2118,14 +2119,14 @@
     // 2. Auditorías con presuntos responsables
     const resp = cuentaDist[1] || 0;
     filas.push([resp === 0 ? "bien" : resp <= 2 ? "ojo" : "mal", "¿La Contraloría encontró problemas?",
-      resp ? `En ${pl(resp, "informe")} de control de 2025–2026 hay funcionarios con presunta responsabilidad en este distrito.`
-        : cuentaDist[0] ? `Hay ${pl(cuentaDist[0], "informe")} de control, ninguno con presuntos responsables.` : "No hay informes de control con presuntos responsables en 2025–2026."]);
+      resp ? `En ${pl(resp, "informe")} de control de 2025–2026 sobre la municipalidad hay funcionarios con presunta responsabilidad.`
+        : cuentaDist[0] ? `Hay ${pl(cuentaDist[0], "informe")} de control sobre la municipalidad, ninguno con presuntos responsables.` : "No hay informes de control sobre la municipalidad en 2025–2026."]);
     // 3. Obras paralizadas, comparando lo que falta con el presupuesto del año
     const peso = muni[7] ? saldo / muni[7] : 0;
     filas.push([!obras.length ? "bien" : obras.length <= 2 && peso < 0.25 ? "ojo" : "mal", "¿Tiene obras paralizadas?",
-      obras.length ? `${pl(obras.length, "obra paralizada", "obras paralizadas")} en el distrito; falta ${soles(saldo)} para terminarlas` +
+      obras.length ? `${pl(obras.length, "obra paralizada", "obras paralizadas")} a su cargo; falta ${soles(saldo)} para ${obras.length === 1 ? "terminarla" : "terminarlas"}` +
         (peso >= 0.05 ? `, el ${nf0.format(peso * 100)}% de lo que la municipalidad tiene para todo el año.` : ".")
-        : "No figura ninguna en el último informe de la Contraloría."]);
+        : "No figura ninguna a su cargo en el último informe de la Contraloría."]);
     const ETQ = { bien: ["Bien", "✓"], ojo: ["Para revisar", "!"], mal: ["Preocupa", "×"] };
     return `<section class="semaforo" aria-labelledby="semaforo-t">
       <h3 class="exp-sub" id="semaforo-t">¿La municipalidad hace su trabajo?</h3>
@@ -2134,6 +2135,13 @@
         <div><p class="semaforo__p">${p}</p><p class="semaforo__t">${t}</p></div></li>`).join("")}</ul>
       <p class="ayuda">Es una lectura rápida de datos oficiales, no una calificación oficial. Abre cada parte para ver el detalle.</p>
     </section>`;
+  }
+
+  // En un distrito también hay hospitales, UGEL, obras del gobierno regional… que no son de la municipalidad.
+  const tipoMuni = (n) => (/^MUNICIPALIDAD (DISTRITAL|PROVINCIAL|METROPOLITANA)/i.exec(n || "") || [])[1];
+  function esDeLaMuni(entidad, muni) {
+    const t = tipoMuni(entidad), distrital = (x) => /DISTRITAL/i.test(x || "");
+    return !!t && !!muni && distrital(t) === distrital(tipoMuni(muni[1]));
   }
 
   async function abrirDistrito(ub) {
@@ -2153,6 +2161,10 @@
     const obras = OBRAS ? OBRAS.obras.filter((o) => clave(o.departamento + o.provincia + o.distrito) === kd) : [];
     const infs = CTRL ? CTRL.informes.filter((r) => clave(r[2] + r[3] + r[4]) === kd) : [];
     const cuentaDist = CTRL && CTRL.porDistrito ? (Object.entries(CTRL.porDistrito).find(([k]) => clave(k.replace(/\|/g, "")) === kd) || [null, [0, 0]])[1] : [infs.length, 0];
+    const obrasMuni = obras.filter((o) => esDeLaMuni(o.entidad, muni)), infsMuni = infs.filter((r) => esDeLaMuni(r[1], muni));
+    const respMuni = infsMuni.filter((r) => r[7] > 0).length;
+    const cuentaMuni = [cuentaDist[2] != null ? cuentaDist[2] : infsMuni.length, respMuni];
+    const [otrosInf, otrasObras] = [Math.max(0, cuentaDist[0] - cuentaMuni[0]), obras.length - obrasMuni.length];
     const pg = PROG && PROG.distritos[ub];
     const sueldo = SUE && muni && SUE.entidades.find((s) => clave(String(s.nombre).replace(/\s*\([^)]*\)\s*$/, "")) === clave(muni[1]) && (!s.departamento || s.departamento === dep));
     const otras = ents.filter((e) => e !== muni);
@@ -2167,11 +2179,13 @@
       ${muni ? `<div class="kpis kpis--4">${[
         ["Presupuesto de la municipalidad", millones(muni[7] / M), propio(muni[1])],
         ["Ya gastado", pct(muni[8], muni[7]), millones(muni[8] / M)],
-        ["Obras paralizadas", nf0.format(obras.length), obras.length ? `falta ejecutar ${soles(obras.reduce((a, o) => a + o.saldo, 0))}` : "según la Contraloría"],
-        ["Informes de Contraloría", nf0.format(cuentaDist[0]), `${nf0.format(cuentaDist[1])} con presuntos responsables`]
+        ["Sus obras paralizadas", nf0.format(obrasMuni.length), obrasMuni.length ? `falta ejecutar ${soles(obrasMuni.reduce((a, o) => a + o.saldo, 0))}` : "según la Contraloría"],
+        ["Informes de Contraloría sobre ella", nf0.format(cuentaMuni[0]), `${nf0.format(cuentaMuni[1])} con presuntos responsables`]
       ].map(kpiHTML).join("")}</div>` : ""}
-      ${muni ? semaforoMuni(muni, obras, cuentaDist) : ""}
-      <p class="dist-resumen">${muni ? `La municipalidad tiene <strong>${millones(muni[7] / M)}</strong> para este año y ya gastó el <strong>${pct(muni[8], muni[7])}</strong>. ` : ""}${obras.length ? `Hay <strong>${pl(obras.length, "obra paralizada", "obras paralizadas")}</strong> según la Contraloría` : "No hay obras paralizadas registradas"}${cuentaDist[0] ? ` y <strong>${pl(cuentaDist[0], "informe")} de control</strong>${cuentaDist[1] ? `, ${nf0.format(cuentaDist[1])} con presuntos responsables` : ""}.` : "."}</p>
+      ${muni ? semaforoMuni(muni, obrasMuni, cuentaMuni) : ""}
+      <p class="dist-resumen">${muni ? `La municipalidad tiene <strong>${millones(muni[7] / M)}</strong> para este año y ya gastó el <strong>${pct(muni[8], muni[7])}</strong>. ` : ""}${muni
+        ? (otrasObras || otrosInf ? `En el distrito hay además ${[otrasObras ? `<strong>${pl(otrasObras, "obra paralizada", "obras paralizadas")}</strong>` : "", otrosInf ? `<strong>${pl(otrosInf, "informe")} de control</strong>${cuentaDist[1] > respMuni ? ` (${nf0.format(cuentaDist[1] - respMuni)} con presuntos responsables)` : ""}` : ""].filter(Boolean).join(" y ")} de otras entidades, como hospitales, UGEL o el gobierno regional.` : "")
+        : `${obras.length ? `Hay <strong>${pl(obras.length, "obra paralizada", "obras paralizadas")}</strong>` : "No hay obras paralizadas registradas"}${cuentaDist[0] ? ` y <strong>${pl(cuentaDist[0], "informe")} de control</strong>` : ""}.`}</p>
       <div class="controles controles--enlaces">
         ${muni ? `<a class="boton boton--secundario boton--chico" href="#entidades?id=${encodeURIComponent(muni[0])}">Gasto y proyectos de la municipalidad</a>
         <a class="boton boton--secundario boton--chico" href="#contratos?q=${encodeURIComponent(muni[1])}">Sus contratos</a>` : ""}
@@ -2189,9 +2203,9 @@
           ${otras.length ? `<h3 class="exp-sub">Otras entidades con presupuesto aquí</h3><ul class="actividades actividades--1">${otras.slice(0, 8).map((e) => `<li><span><a href="#entidades?id=${encodeURIComponent(e[0])}">${esc(propio(e[1]))}</a></span><b>${corto(e[7] / M)}</b><small>${pct(e[8], e[7])} gastado</small></li>`).join("")}</ul>` : ""}
         </div>
       </div></details>
-      ${obras.length ? `<details class="seccion-plegable"><summary>Obras paralizadas <span>${nf0.format(obras.length)}</span></summary><div class="proyectos">${obras.slice(0, 6).map((o) => `<article class="proyecto"><div class="ley__cab"><span class="ley__num" title="Código Único de Inversiones (CUI): el número oficial de la obra">Código ${esc(o.cui)}</span><span class="etapa etapa--fin">${esc(o.causal || "Paralizada")}</span></div>
+      ${obras.length ? `<details class="seccion-plegable"><summary>Obras paralizadas en el distrito <span>${nf0.format(obras.length)}</span></summary><div class="proyectos">${obras.slice(0, 6).map((o) => `<article class="proyecto"><div class="ley__cab"><span class="ley__num" title="Código Único de Inversiones (CUI): el número oficial de la obra">Código ${esc(o.cui)}</span><span class="etapa etapa--fin">${esc(o.causal || "Paralizada")}</span></div>
         <p class="ley__titulo">${esc(fraseL(o.nombre))}</p><p class="ley__meta">${esc(propio(o.entidad))} · avance físico ${nf0.format(o.avance)}% · falta ${soles(o.saldo)}</p></article>`).join("")}</div>${obras.length > 6 ? `<p><a href="#obras?q=${encodeURIComponent(dist)}">Ver las ${nf0.format(obras.length)} obras →</a></p>` : ""}</details>` : ""}
-      ${infs.length ? `<details class="seccion-plegable"><summary>Auditorías de la Contraloría <span>${nf0.format(infs.length)}</span></summary><div class="proyectos">${infs.slice(0, 6).map(tarjetaInforme).join("")}</div>
+      ${infs.length ? `<details class="seccion-plegable"><summary>Auditorías en el distrito <span>${nf0.format(infs.length)}</span></summary><div class="proyectos">${infs.slice(0, 6).map(tarjetaInforme).join("")}</div>
         ${infs.length > 6 ? `<p><a href="#control?q=${encodeURIComponent(dist)}">Ver los ${nf0.format(infs.length)} informes →</a></p>` : ""}</details>` : ""}
       ${det && det.proyectos && det.proyectos.length ? `<details class="seccion-plegable"><summary>Principales proyectos de la municipalidad <span>${nf0.format(Math.min(6, det.proyectos.length))}</span></summary><div class="proyectos">${det.proyectos.slice(0, 6).map((p) => tarjetaProyecto(p[0], p[1], bonito(p[2]), p[4], p[5])).join("")}</div></details>` : ""}
       <p class="fuente">Fuentes: MEF (presupuesto ${PR.anio}), Contraloría (obras paralizadas e informes de control), MIDIS (Juntos y Pensión 65).</p>`;

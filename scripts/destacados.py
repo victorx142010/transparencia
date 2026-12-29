@@ -153,7 +153,8 @@ def congreso(f, hoy):
         for m in cam.get("miembros", []):
             if m.get("sesiones", 0) >= 4 and (peor is None or (m["ausente"], -m["pct"]) > (peor[1]["ausente"], -peor[1]["pct"])):
                 peor = (cid, m)
-    if not peor or peor[1]["ausente"] < 2:
+    # Solo es noticia si falta de verdad y seguido (al menos 3 sesiones y una de cada cuatro)
+    if not peor or peor[1]["ausente"] < 3 or peor[1]["ausente"] / peor[1]["sesiones"] < 0.25:
         return None
     cid, m = peor
     # Nombre completo desde las fichas oficiales; sin "el/la" porque no guardamos el género
@@ -164,9 +165,9 @@ def congreso(f, hoy):
     banc = f" ({m['bancada']})" if m.get("bancada") else ""
     return {
         "tema": "congreso", "fecha": max((s.get("fecha") or "" for s in cg[cid].get("sesiones", [])), default=""),
-        "titular": f"{camara}, {bonito(nombre)}{banc} faltó sin justificar a {m['ausente']} de las {m['sesiones']} sesiones del Pleno.",
-        "cifra": f"{m['ausente']} de {m['sesiones']}", "cifraTxt": "sesiones sin justificar",
-        "detalle": "Sin justificar quiere decir sin licencia registrada en el acta oficial de la sesión.",
+        "titular": f"{camara}, {bonito(nombre)}{banc} no aparece en {m['ausente']} de las {m['sesiones']} sesiones del Pleno: ni al pasar lista ni votando.",
+        "cifra": f"{m['ausente']} de {m['sesiones']}", "cifraTxt": "sesiones sin registro",
+        "detalle": "Según las actas oficiales, tampoco tenía licencia registrada en esas sesiones.",
         "enlace": f"#ficha?tipo=congresista&c={cid}&k={clave(m['nombre'])}",
         "fuente": {"nombre": "Actas del Pleno", "url": cg[cid].get("fuente")},
     }

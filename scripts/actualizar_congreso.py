@@ -5,6 +5,8 @@ Fuente: las ACTAS oficiales que cada cámara publica en PDF en su web
 (senado.congreso.gob.pe y diputados.congreso.gob.pe). En cada acta figura:
   "se constató ... la asistencia de los siguientes senadores: A, B, C...
    CON LICENCIA OFICIAL, el senador X.  AUSENTES, los senadores Y, Z."
+Esa lista se pasa solo al empezar. Muchos "ausentes" llegan después, así que se
+cruza con las votaciones de la misma acta: quien votó, asistió.
 
 Las actas ya leídas se guardan en data/congreso_sesiones.json para no volver
 a descargarlas. El resumen para la web va en data/congreso.json.
@@ -148,28 +150,92 @@ def parsear_acta(t, miembro):
     return {"numero": numero, "fecha": fecha, "estado": {k: list(v) for k, v in estado.items()}}
 
 
+# Encabezados de las listas de voto: "SENADORES QUE VOTARON A FAVOR:", "SENADORA QUE VOTÓ EN ABSTENCIÓN:",
+# "DIPUTADO QUE SE ABSTUVO:" (y erratas de las actas como "VOTRON" o "SEABSTUVO").
+CABEZA_VOTO = re.compile(r"(?:SENADOR\w*|DIPUTAD\w*)\s+QUE\s+(?:VOT\w*\s+(A\s+FAVOR|EN\s+CONTRA|EN\s+ABSTENCI[OÓ]N)|SE\s*ABST\w*)\s*:")
+MARCA_VOTACION = re.compile(r"(?:REGISTRO\s+DIGITAL\s+DE\s+(?:LA\s+)?VOTACI[OÓ]N|VOTACI[OÓ]N\s+DIGITAL)\s+(?:DE LA |DEL |DE LOS |DE LAS |DE )?")
+# "dejó constancia del voto a favor de los senadores A y B, y el voto en contra del senador C."
+VOTO_APARTE = re.compile(r"votos?\s+(?:(a\s+favor|en\s+contra|en\s+abstenci[oó]n)\s+)?(?:del|de\s+l[oa]s?)\s+(?:senador|diputad)\w*\s+(.{4,400}?)(?=\.|,\s*(?:cuy|seg[uú]n|y\s+(?:el|del)\s+voto)|\s+y\s+(?:el|del)\s+voto|$)")
+
+
+def grupo_voto(texto):
+    t = (texto or "abst").upper()
+    return "favor" if "FAVOR" in t else "contra" if "CONTRA" in t else "abstencion"
+
+
+def lista_de_voto(t, m):
+    """Nombres que siguen a un encabezado de voto y posición donde termina la lista."""
+    resto = t[m.end(): m.end() + 5000]
+    corte = re.search(r"\.\s|\s-\S*\s|(?:SENADOR\w*|DIPUTAD\w*)\s+QUE\s+", resto)
+    fin = corte.start() if corte else 3000
+    # Descarta trozos de notas al pie o de prosa que no son apellidos
+    nombres = [n for n in separar_nombres(resto[:fin]) if len(n) <= 45 and n[0].isupper() and not re.search(r"\d|Presiden|Consejo", n)]
+    return nombres, m.end() + fin
+
+
 def parsear_votaciones(t, miembro):
-    """Lee los "REGISTRO DIGITAL DE VOTACIÓN" del acta: tema y quiénes votaron a favor, en contra o se abstuvieron."""
+    """Lee cada votación digital del acta: tema y quiénes votaron a favor, en contra o se abstuvieron."""
     votos = []
-    marcas = list(re.finditer(r"REGISTRO DIGITAL DE VOTACI[OÓ]N\s+(?:DE LA |DEL |DE LOS |DE LAS |DE )?", t))
+    marcas = list(MARCA_VOTACION.finditer(t))
     for k, m in enumerate(marcas):
-        fin = marcas[k + 1].start() if k + 1 < len(marcas) else m.end() + 15000
-        seg = t[m.end():fin]
-        cab = re.search(r"(SENADOR\w*|DIPUTAD\w*)\s+QUE\s+VOTARON", seg)
-        if not cab:
+        limite = marcas[k + 1].start() if k + 1 < len(marcas) else m.end() + 15000
+        seg = t[m.end():limite]
+        cabezas = list(CABEZA_VOTO.finditer(seg))
+        if not cabezas or cabezas[0].start() > 1500:
             continue
-        titulo = re.sub(r"\s+", " ", seg[:cab.start()]).strip(" .-")
-        grupos = {"favor": [], "contra": [], "abstencion": []}
-        for g, patron in (("favor", r"QUE\s+VOTARON\s+A\s+FAVOR\s*:"), ("contra", r"QUE\s+VOTARON\s+EN\s+CONTRA\s*:"),
-                          ("abstencion", r"QUE\s+SE\s+ABSTUVIERON\s*:")):
-            x = re.search(patron, seg)
-            if x:
-                resto = seg[x.end():]
-                corte = re.search(r"\.\s|(SENADOR\w*|DIPUTAD\w*)\s+QUE\s+", resto)
-                grupos[g] = separar_nombres(resto[: corte.start() if corte else 3000])
+        titulo = re.sub(r"\s+", " ", seg[:cabezas[0].start()]).strip(" .-")
+        grupos, fin = {}, 0
+        for c in cabezas:
+            g = grupo_voto(c.group(1))
+            if g in grupos:  # empieza otra votación sin encabezado propio
+                break
+            grupos[g], fin = lista_de_voto(seg, c)
+        # Votos que la Presidencia deja constancia justo después de las listas
+        cola = seg[fin: fin + 700]
+        aviso = re.search(r"constancia\s+del", cola[:260])
+        if aviso:
+            for x in VOTO_APARTE.finditer(cola[aviso.start():].split(".")[0] + "."):
+                if x.group(1):
+                    grupos.setdefault(grupo_voto(x.group(1)), []).extend(separar_nombres(x.group(2)))
+        grupos = {g: grupos.get(g, []) for g in ("favor", "contra", "abstencion")}
         if sum(len(v) for v in grupos.values()) >= 10:
-            votos.append({"titulo": titulo[:300], **{g: [[clave(n), n] for n in v] for g, v in grupos.items()}})
+            filas = {}
+            for g, v in grupos.items():
+                filas[g] = list({clave(n): [clave(n), n] for n in v}.values())
+            votos.append({"titulo": titulo[:300], **filas})
     return votos
+
+
+# Frases del acta que prueban que alguien estuvo aunque no figure al pasar lista:
+#   "Se registró la asistencia de 38 senadores, considerando a los senadores A y B…"
+#   "…49 votos a favor, considerando el voto a favor de la senadora C, según indicó la Presidencia"
+#   "Asumió la Presidencia el senador D" · "Presidida por los senadores E y F"
+PRUEBAS = re.compile(r"(?:asistencia|presencia)\s+(?:de\s+[\d ]+(?:senador|diputad|parlament)|oral|y\s+del\s+voto|de(?:l|\s+l[oa]s?)\s+(?:sen|dip))[^.]{0,500}"
+                     r"|(?:considerando|m[aá]s|inclu\w+|constancia\s+del?)\s+(?:el|la|los|las)?\s*(?:votos?|presencia|asistencia)[^.]{0,500}"
+                     r"|asumi[oó]\s+la\s+Presidencia[^.;]{0,90}", re.I)
+
+
+def corregir_con_votos(acta, t):
+    """El acta solo pasa lista al empezar: quien llega después figura "AUSENTE" aunque vote ese día.
+    Si alguien ausente o con licencia aparece votando, presidiendo, interviniendo en el debate (el
+    acta escribe a los oradores en MAYÚSCULAS) o anotado por la Presidencia, sí asistió: pasa a "tarde".
+    Si el acta no trae ninguna lista de votos no se puede saber: la sesión queda como no comprobable."""
+    votaron, listas = set(), 0
+    for c in CABEZA_VOTO.finditer(t):
+        nombres, _ = lista_de_voto(t, c)
+        listas += 1
+        votaron |= {clave(n) for n in nombres}
+    acta["comprobable"] = listas > 0
+    sesion = t[max(0, t.find("AUSENTE")):]  # lo que viene después de pasar lista
+    preside = re.search(r"Presidida por .{5,200}?-=o=-", t)
+    pruebas = " | ".join([m.group() for m in PRUEBAS.finditer(sesion)] + ([preside.group()] if preside else []))
+    for k, (tipo, nombre) in acta["estado"].items():
+        if tipo in ("ausente", "licencia"):
+            # Los apellidos a veces van abreviados en una de las dos listas
+            patron = lambda n: r"\b" + r"\s*".join(re.escape(x) for x in n.replace(" ", "")) + r"\b"
+            hablo = re.search(patron(nombre.upper()), sesion) or re.search(patron(nombre), pruebas, re.I)
+            if hablo or k in votaron or any(len(v) >= 9 and (v.startswith(k) or k.startswith(v)) for v in votaron):
+                acta["estado"][k] = ["tarde", nombre]
 
 
 def nombre_slug(slug, tabla=None):
@@ -228,8 +294,8 @@ def emparejar(integrantes, nombre):
 
 def main():
     cache = leer_json("congreso_sesiones.json", {"procesados": {}, "sesiones": {}})
-    if cache.get("version") != 2:  # versión 2: también lee las votaciones (se reprocesan las actas)
-        cache = {"version": 2, "procesados": {}, "sesiones": {}}
+    if cache.get("version") != 3:  # versión 3: cruza la lista inicial con los votos (se reprocesan las actas)
+        cache = {"version": 3, "procesados": {}, "sesiones": {}}
     for cid, cam in CAMARAS.items():
         print(f"== {cam['nombre']}")
         pdfs = listar_pdfs(cam["base"])
@@ -243,7 +309,9 @@ def main():
                 contenido = http(url, timeout=120)
                 acta = parsear_acta(texto_pdf(contenido), cam["miembro"])
                 if acta:
-                    acta["votos"] = parsear_votaciones(texto_pdf(contenido, paginas=400), cam["miembro"])
+                    completo = texto_pdf(contenido, paginas=400)
+                    acta["votos"] = parsear_votaciones(completo, cam["miembro"])
+                    corregir_con_votos(acta, completo)
             except Exception as e:
                 print(f"  ! {url}: {e}")
                 continue
@@ -277,8 +345,11 @@ def main():
         for s in sesiones:
             for k, (tipo, nombre) in s["estado"].items():
                 k = alias.get(k, k)
-                p = personas.setdefault(k, {"nombre": nombre, "presente": 0, "licencia": 0, "ausente": 0, "otro": 0})
-                p[tipo] += 1
+                # "presente" cuenta a todos los que asistieron; "tarde" dice cuántas de esas veces llegó después de la lista
+                p = personas.setdefault(k, {"nombre": nombre, "presente": 0, "tarde": 0, "licencia": 0, "ausente": 0, "otro": 0})
+                if s.get("comprobable"):
+                    p["presente" if tipo == "tarde" else tipo] += 1
+                    p["tarde"] += tipo == "tarde"
                 if nombre.count(" ") < p["nombre"].count(" "):  # el PDF a veces parte palabras
                     p["nombre"] = nombre
         lista = []
@@ -289,7 +360,9 @@ def main():
             lista.append(p)
         lista.sort(key=lambda p: (p["pct"], -p["ausente"]))
         resumen = [{"numero": s["numero"], "fecha": s["fecha"], "url": s["url"],
-                    "presentes": sum(1 for t, _ in s["estado"].values() if t == "presente"),
+                    "comprobable": bool(s.get("comprobable")),
+                    "presentes": sum(1 for t, _ in s["estado"].values() if t in ("presente", "tarde")),
+                    "tarde": sum(1 for t, _ in s["estado"].values() if t == "tarde"),
                     "licencias": sum(1 for t, _ in s["estado"].values() if t == "licencia"),
                     "ausentes": sum(1 for t, _ in s["estado"].values() if t == "ausente")} for s in sesiones]
         # Votaciones nominales: se guardan los nombres tal como se muestran en la lista de asistencia
