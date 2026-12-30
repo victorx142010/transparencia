@@ -350,6 +350,56 @@
     $("#vamos-inicio").hidden = !enInicio.length;
   }
 
+  // ---------- Promesas del gobierno (data/promesas.json se revisa a mano) ----------
+  let PROM = null;
+  const PRO = { estado: "", tema: "" };
+  const ESTADO_PROMESA = {
+    cumplida: ["Cumplida", "Lo prometido ya se hizo."],
+    marcha: ["En marcha", "Hay una norma, un pago, una obra o una compra en curso, pero falta para llegar a la meta."],
+    sinavance: ["Sin avance visible", "Hay una cifra y no se acerca a la meta."],
+    vencida: ["Plazo vencido", "Pasó la fecha prometida y no encontramos prueba pública de que se hiciera."],
+    medir: ["Aún no se puede medir", "La cifra todavía no se publica o la fecha no llega."]
+  };
+  function pintarPromesas() {
+    if (!PROM) { $("#promesas-intro").textContent = "No se pudieron cargar las promesas. Vuelve a intentarlo en un momento."; return; }
+    const todas = PROM.promesas, n = (e) => todas.filter((x) => x.estado === e).length;
+    $("#promesas-intro").innerHTML = `${todas.length} promesas de campaña y del primer mensaje de la presidenta, con lo que se sabe hoy de cada una. <strong>Última revisión: ${fechaLarga(PROM.revisado)}.</strong>`;
+    $("#promesas-estados").innerHTML = `<button type="button" class="chip" data-estado="">Todas <small>${todas.length}</small></button>` +
+      Object.keys(ESTADO_PROMESA).filter(n).map((e) => `<button type="button" class="chip" data-estado="${e}">${ESTADO_PROMESA[e][0]} <small>${n(e)}</small></button>`).join("");
+    $("#promesas-tema").innerHTML = `<option value="">Todos los temas</option>` + Object.entries(PROM.temas).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join("");
+    $("#promesas-leyenda").innerHTML = Object.entries(ESTADO_PROMESA).map(([e, [t, d]]) => `<div><dt class="situacion situacion--${e}">${t}</dt><dd>${d}</dd></div>`).join("");
+    $("#promesas-plan").href = PROM.documentos.plan;
+    $("#promesas-mensaje").href = PROM.documentos.mensaje;
+    pintarListaPromesas();
+  }
+  function pintarListaPromesas() {
+    const ver = PROM.promesas.filter((x) => (!PRO.estado || x.estado === PRO.estado) && (!PRO.tema || x.tema === PRO.tema));
+    $$("#promesas-estados .chip").forEach((b) => { const si = b.dataset.estado === PRO.estado; b.classList.toggle("chip--activo", si); b.setAttribute("aria-pressed", String(si)); });
+    $("#promesas-tema").value = PRO.tema;
+    $("#promesas-cuenta").textContent = pl(ver.length, "promesa", "promesas");
+    const origen = (o) => `<a href="${esc(o.url)}" target="_blank" rel="noopener">${o.tipo === "plan" ? `Plan de gobierno, página ${o.pagina}` : "Mensaje a la nación, 28 de julio de 2026"} ↗</a>`;
+    $("#promesas-lista").innerHTML = Object.entries(PROM.temas).map(([k, t]) => {
+      const f = ver.filter((x) => x.tema === k);
+      return !f.length ? "" : `<h2 class="vamos__grupo">${esc(t)}</h2>` + f.map((x) => `<details class="promesa" id="promesa-${x.id}">
+        <summary><span class="promesa__t">${esc(x.titulo)}</span><span class="situacion situacion--${x.estado}">${ESTADO_PROMESA[x.estado][0]}</span><span class="promesa__hoy">${esc(x.ahora)}</span></summary>
+        <div class="promesa__cuerpo">
+          <blockquote><p>«${esc(x.frase)}»</p><footer>${origen(x.origen)}</footer></blockquote>
+          <dl class="promesa__datos"><div><dt>Al empezar</dt><dd>${esc(x.empezo)}</dd></div><div><dt>Hoy</dt><dd>${esc(x.ahora)}</dd></div><div><dt>Meta</dt><dd>${esc(x.meta)}</dd></div>${x.plazo ? `<div><dt>Plazo</dt><dd>${esc(x.plazo)}</dd></div>` : ""}</dl>
+          <p>${esc(x.texto)}</p>
+          <p class="promesa__fuentes">Fuentes: ${x.fuentes.map((y) => `<a href="${esc(y.url)}" target="_blank" rel="noopener">${esc(y.nombre)} ↗</a>`).join(" · ")}</p>
+        </div></details>`).join("");
+    }).join("") || `<p class="promesas__vacio">Ninguna promesa coincide con ese tema y esa situación. <button type="button" class="enlace-btn" id="promesas-limpiar">Ver todas</button></p>`;
+  }
+  $("#promesas").addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-estado]");
+    if (b) PRO.estado = b.dataset.estado;
+    else if (ev.target.id === "promesas-limpiar") PRO.estado = PRO.tema = "";
+    else return;
+    pintarListaPromesas();
+    if (!b) $("#promesas-estados .chip").focus();
+  });
+  $("#promesas-tema").addEventListener("change", (ev) => { PRO.tema = ev.target.value; pintarListaPromesas(); });
+
   // ---------- Glosario donde se lee ----------
   // Las palabras difíciles se subrayan con puntos y, al tocarlas, muestran su explicación ahí mismo.
   // Se marca solo la primera aparición en cada párrafo, para no llenar el texto de subrayados.
@@ -2217,11 +2267,12 @@
   // ---------- Menú: 4 temas, y dentro de cada tema una fila con TODO lo que contiene ----------
   // Cada entrada: [sección, nombre, pestaña opcional]. Las pestañas valiosas tienen su propia entrada.
   const GRUPOS = {
+    "como-vamos": ["Cómo vamos", [["como-vamos", "Indicadores"], ["promesas", "Promesas del gobierno"]]],
     zona: ["Mi distrito", [["distrito", "Mapa y ficha de tu distrito"], ["entidades", "Hospitales, UGEL y otras entidades"], ["programas", "Programas sociales"]]],
     plata: ["El dinero del Estado", [["gastos", "En qué se gasta"], ["ingresos", "Impuestos"], ["contratos", "Contratos"], ["contratos", "Señales de alerta", "alertas"], ["obras", "Obras paralizadas"], ["control", "Auditorías"], ["gastos", "Qué compra el Estado", "partidas"], ["deuda", "Deuda"], ["gastos", "Años anteriores", "historia"], ["mi-impuesto", "Cuánto aportas tú"]]],
     autoridades: ["Las autoridades", [["sueldos", "Sueldos"], ["congreso", "Asistencia al Congreso"], ["congreso", "Cómo votan", "votos"], ["congreso", "Bancadas", "bancadas"], ["viajes", "Viajes"], ["leyes", "Proyectos de ley"], ["visitas", "Visitas a Palacio"]]]
   };
-  const GRUPO_DE = { inicio: "inicio", fuentes: "fuentes", "como-vamos": "como-vamos" };
+  const GRUPO_DE = { inicio: "inicio", fuentes: "fuentes" };
   Object.entries(GRUPOS).forEach(([g, [, secs]]) => secs.forEach(([s]) => (GRUPO_DE[s] = g)));
   function pintarSubnav(grupo) {
     const box = $("#subnav"), def = GRUPOS[grupo];
@@ -2464,6 +2515,11 @@
     if (v.id === "sueldos" && SUE && p.get("ent")) { activarTab("sueldos:planilla"); $("#buscar-planilla").value = p.get("n") || ""; abrirPlanilla(+p.get("ent")); }
     if (v.id === "control") pintarControl().then(() => { if (q && CTRL) { CT.q = q; $("#control-q").value = q; pintarListaControl(); } });
     if (v.id === "ficha") pintarFicha(p);
+    if (v.id === "promesas" && PROM && p.get("p")) {
+      PRO.estado = PRO.tema = ""; pintarListaPromesas();
+      const d = document.getElementById("promesa-" + p.get("p"));
+      if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ behavior: "instant", block: "start" }), 50); }
+    }
     if (v.id === "viajes") pintarViajes().then(() => { if (q && VIA && VIA.viajes) { VJ.q = q; $("#viajes-q").value = q; pintarListaViajes(); } });
     if (v.id === "distrito") { if (!MAPA) pintarMapa(); else setTimeout(() => MAPA.invalidateSize(), 50); if (p.get("u")) abrirDistrito(p.get("u")); }
   }
@@ -2471,6 +2527,7 @@
 
   // ---------- Buscador general ----------
   const SECCIONES = [
+    ["Promesas del gobierno: qué se cumplió", "#promesas", "promesas campaña plan de gobierno cumplio cumplidas incumplidas keiko fujimori fuerza popular ofrecio"],
     ["Cómo vamos: indicadores del gobierno", "#como-vamos", "tablero dashboard indicadores kpi gobierno inflacion precios pbi economia desempleo empleo trabajo dolar tipo de cambio"],
     ["Impuestos", "#ingresos", "impuestos recaudacion igv renta sunat"], ["Gastos del presupuesto", "#gastos", "gastos presupuesto educacion salud transporte"],
     ["¿Qué se compra?", "#gastos-partidas", "partidas compras pasajes publicidad combustible"], ["Mi impuesto (calculadora)", "#mi-impuesto", "calculadora mi impuesto cuanto pago"],
@@ -2512,6 +2569,7 @@
       distritosLista().forEach((e) => pon("distritos", e[6], `${e[5]} ${e[4]} distrito municipalidad alcalde`, propio(e[6]), `${propio(e[5])}, ${propio(e[4])} · ficha del distrito y mapa`, `#distrito?u=${e[11]}`, 4));
       ENT.entidades.forEach((e) => pon("entidades", e[1], `${e[5]} ${e[6]} ${e[4]}`, propio(e[1]), `${propio(e[6])}, ${propio(e[4])} · ${corto(e[7] / 1e6)}`, `#entidades?id=${encodeURIComponent(e[0])}`, (e[3] === "GOBIERNOS LOCALES" ? 3 : 0) + Math.min(1, e[7] / 1e10)));
     }
+    if (PROM) PROM.promesas.forEach((x) => pon("promesas", x.titulo, `${x.frase} ${PROM.temas[x.tema]} promesa plan de gobierno`, x.titulo, `${ESTADO_PROMESA[x.estado][0]} · ${x.ahora}`, `#promesas?p=${x.id}`));
     SECCIONES.forEach(([t, h, k]) => pon("secciones", t, k, t, "", h, 1));
     D.sueldos.forEach((s) => pon("cargos", s.cargo.replace(/\(\w+\)/g, "") + (/^Senador/.test(s.cargo) ? " congresista" : ""), `${s.entidad} ${s.grupo} sueldo`, s.cargo, `${soles(s.monto)} al mes${s.estado === "estimado" ? " (estimado)" : ""}`, "#sueldos", /2021/.test(s.cargo) ? 0 : 5));
     if (CON) CON.topProveedores.forEach((x) => pon("empresas", x[1], `${x[0]} empresa proveedor`, propio(x[1]), `${corto(x[2] / 1e6)} en ${nf0.format(x[3])} contratos`, `#contratos?q=${encodeURIComponent(x[1])}`));
@@ -2522,7 +2580,7 @@
   }
   // [clave, título, cuántos se muestran, sección donde está el resto y cómo filtra]
   const GRUPOS_RES = [
-    ["personas", "Personas", 5], ["distritos", "Distritos", 3], ["cargos", "Sueldos por cargo", 3], ["secciones", "Secciones", 3], ["entidades", "Entidades: cuánto gastan", 5, "entidades"],
+    ["personas", "Personas", 5], ["distritos", "Distritos", 3], ["cargos", "Sueldos por cargo", 3], ["secciones", "Secciones", 3], ["promesas", "Promesas del gobierno", 3], ["entidades", "Entidades: cuánto gastan", 5, "entidades"],
     ["planillas", "Sueldos: planillas", 4], ["empresas", "Contratos: empresas", 3, "contratos"], ["obras", "Obras paralizadas", 4, "obras"], ["leyes", "Proyectos de ley", 4, "leyes"], ["partidas", "¿Qué se compra?", 3]
   ];
   async function buscarTodo(texto) {
@@ -2559,6 +2617,7 @@
   // Datos que se descargan solo cuando hacen falta: [archivo, qué hacer al llegar]
   let RES = null, TAB = null, todoListo = false;
   const FUENTES = {
+    promesas: ["promesas.json", (d) => { PROM = d && d.promesas ? d : null; pintarPromesas(); }],
     congreso: ["congreso.json", (d) => { CONG = d && d.camaras ? d : null; pintarCongreso(); if (!$('[data-panel="congreso:bancadas"]').hidden) pintarBancadas(); }],
     visitas: ["visitas.json", (d) => { VIS = d && d.semanas ? d : null; pintarVisitas(); }],
     sueldos: ["sueldos.json", (d) => { SUE = d && d.entidades ? d : null; pintarSueldos(); pintarPlanillas(); }],
@@ -2570,6 +2629,7 @@
     deuda: ["deuda.json", (d) => { DEU = d && d.trimestres ? d : null; pintarDeuda(); }]
   };
   const NECESITA = {
+    promesas: ["promesas"],
     gastos: ["partidas"], deuda: ["deuda"], distrito: ["obras", "programas", "sueldos"], entidades: ["contratos", "sueldos"],
     obras: ["obras"], programas: ["programas"], contratos: ["contratos"], sueldos: ["sueldos"], congreso: ["congreso", "proyectos"],
     leyes: ["proyectos"], visitas: ["visitas"]

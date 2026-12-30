@@ -1,0 +1,476 @@
+{
+ "revisado": "2026-12-30",
+ "inicio": "2026-07-28",
+ "temas": {
+  "bolsillo": "Bolsillo y vivienda",
+  "seguridad": "Seguridad",
+  "salud": "Salud y niñez",
+  "estado": "Estado y ambiente",
+  "obras": "Obras y turismo"
+ },
+ "documentos": {
+  "plan": "https://img.lpderecho.pe/wp-content/uploads/2025/12/Fuerza-Popular-Plan-de-gobierno-LP-Derecho.pdf",
+  "mensaje": "https://andina.pe/agencia/noticia-lea-aqui-mensaje-a-nacion-de-presidenta-keiko-fujimori-higuchi-1085418.aspx"
+ },
+ "promesas": [
+  {
+   "id": "pension-65",
+   "tema": "bolsillo",
+   "titulo": "Duplicar Pensión 65",
+   "frase": "Iniciaremos duplicando el monto de Pensión 65, de S/ 350 bimestral a S/ 700 bimestrales",
+   "origen": {
+    "tipo": "mensaje",
+    "url": "https://andina.pe/agencia/noticia-lea-aqui-mensaje-a-nacion-de-presidenta-keiko-fujimori-higuchi-1085418.aspx"
+   },
+   "estado": "cumplida",
+   "empezo": "S/ 350 cada dos meses",
+   "ahora": "S/ 700, en pago desde el 30 de noviembre de 2026",
+   "meta": "S/ 700 cada dos meses",
+   "texto": "En 2026 el aumento fue un adicional solo para noviembre y diciembre (Ley 32744). Según la prensa, el presupuesto 2027 incluye el dinero para mantenerlo. Falta comprobar el primer pago de 2027. En los lugares donde el dinero llega en transporte de valores, el pago empieza el 8 de enero.",
+   "fuentes": [
+    {
+     "nombre": "Infobae, 25 nov. 2026",
+     "url": "https://www.infobae.com/peru/2026/11/24/pension-65-monto-de-s700-se-paga-desde-este-30-de-noviembre-y-regira-en-2027/"
+    },
+    {
+     "nombre": "Trend Perú, cronograma de pago",
+     "url": "https://trendperu.com/pension-65-peru/"
+    }
+   ]
+  },
+  {
+   "id": "sueldo-minimo",
+   "tema": "bolsillo",
+   "titulo": "Subir el sueldo mínimo a S/ 1,300",
+   "frase": "elevaremos la remuneración mínima vital a 1,300 soles",
+   "origen": {
+    "tipo": "mensaje",
+    "url": "https://andina.pe/agencia/noticia-lea-aqui-mensaje-a-nacion-de-presidenta-keiko-fujimori-higuchi-1085418.aspx"
+   },
+   "estado": "marcha",
+   "empezo": "S/ 1,130 al mes",
+   "ahora": "S/ 1,230 desde el 1 de octubre de 2026",
+   "meta": "S/ 1,300 al mes",
+   "texto": "El aumento se partió en dos tramos. El segundo, que completa los S/ 1,300, necesita otro decreto, previsto para el primer semestre de 2027.",
+   "fuentes": [
+    {
+     "nombre": "D.S. N.º 015-2026-TR, El Peruano",
+     "url": "https://busquedas.elperuano.pe/dispositivo/EX/2559163-1"
+    }
+   ],
+   "plazo": "Primer semestre de 2027, según el decreto"
+  },
+  {
+   "id": "promype",
+   "tema": "bolsillo",
+   "titulo": "Reactivar PROMYPE, el programa para pequeñas empresas",
+   "frase": "durante los primeros cien días reactivaremos PROMYPE",
+   "origen": {
+    "tipo": "mensaje",
+    "url": "https://andina.pe/agencia/noticia-lea-aqui-mensaje-a-nacion-de-presidenta-keiko-fujimori-higuchi-1085418.aspx"
+   },
+   "estado": "marcha",
+   "empezo": "No existía: se fusionó con otra entidad en 2008",
+   "ahora": "Creado por ley el 7 de diciembre de 2026; aún sin estructura",
+   "meta": "Funcionando en los primeros 100 días",
+   "texto": "La norma llegó un mes después del plazo. La ley da 30 días para aprobar cómo se organiza la entidad; al 30 de diciembre no encontramos ese decreto.",
+   "fuentes": [
+    {
+     "nombre": "RPP, 7 dic. 2026",
+     "url": "https://rpp.pe/economia/economia/gobierno-reactiva-programas-de-los-90-pronamachcs-y-prompyme-agro-rural-sera-absorbido-en-2027-y-se-reorganizaran-apoyo-a-las-mypes-noticia-1721745"
+    }
+   ],
+   "plazo": "5 de noviembre de 2026 (100 días). Llegó tarde"
+  },
+  {
+   "id": "techo-propio",
+   "tema": "bolsillo",
+   "titulo": "Subir hasta 50% el bono Techo Propio",
+   "frase": "Reactivación del programa Techo Propio con un bono reforzado, que aumentará hasta en 50% la ayuda estatal para familias de bajos ingresos.",
+   "origen": {
+    "tipo": "plan",
+    "pagina": 111,
+    "url": "https://img.lpderecho.pe/wp-content/uploads/2025/12/Fuerza-Popular-Plan-de-gobierno-LP-Derecho.pdf#page=111"
+   },
+   "estado": "vencida",
+   "empezo": "6 UIT: S/ 33,000 para construir en terreno propio",
+   "ahora": "Sigue en 6 UIT; será S/ 34,200 en 2027 porque sube la UIT",
+   "meta": "Hasta 50% más",
+   "texto": "No encontramos una norma que suba el bono en 50%. Lo que sube en 2027 es la UIT, la unidad con la que se calcula. Hay un proyecto de reglamento con 25% adicional solo para ciertos jóvenes que estudian.",
+   "fuentes": [
+    {
+     "nombre": "Infobae, 30 dic. 2026",
+     "url": "https://www.infobae.com/peru/2026/12/30/uit-2027-gobierno-fija-en-s5700-la-unidad-impositiva-tributaria-que-pagos-subiran-desde-enero/"
+    },
+    {
+     "nombre": "RPP, proyecto de reglamento",
+     "url": "https://rpp.pe/economia/economia/bono-techo-propio-2026-como-acceder-a-subsidio-de-hasta-72875-soles-y-que-estudiantes-pueden-aplicar-compra-de-primera-vivienda-noticia-1698452"
+    }
+   ],
+   "plazo": "5 de noviembre de 2026 (100 días)"
+  },
+  {
+   "id": "homicidios",
+   "tema": "seguridad",
+   "titulo": "Bajar 20% los homicidios",
+   "frase": "Reducir en 20% la tasa nacional de homicidios",
+   "origen": {
+    "tipo": "plan",
+    "pagina": 19,
+    "url": "https://img.lpderecho.pe/wp-content/uploads/2025/12/Fuerza-Popular-Plan-de-gobierno-LP-Derecho.pdf#page=19"
+   },
+   "estado": "medir",
+   "empezo": "10.7 por cada 100,000 habitantes en 2025 (cifra preliminar)",
+   "ahora": "La cifra de 2026 aún no se publica",
+   "meta": "20% menos; desde 10.7 serían unos 8.6",
+   "texto": "El plan no dice desde qué año se cuenta y cita una tasa de 6.74, que en realidad es de 2014. Por eso usamos 2025, el último año antes de este gobierno.",
+   "fuentes": [
+    {
+     "nombre": "PerúCheck en El Búho, oct. 2026",
+     "url": "https://elbuho.pe/2026/10/es-falso-que-la-tasa-de-homicidios-en-el-peru-sea-de-14-por-cada-100000-habitantes-como-dijo-alejandro-aguinaga/"
+    },
+    {
+     "nombre": "PerúCheck, sobre la cifra del plan",
+     "url": "https://elbuho.pe/2026/07/plan-de-gobierno-de-fuerza-popular-afirma-que-tasa-de-homicidios-es-de-674-homicidios-pero-es-falso/"
+    }
+   ],
+   "plazo": "2031"
+  },
+  {
+   "id": "c5i",
+   "tema": "seguridad",
+   "titulo": "Abrir el centro de videovigilancia de Lima y Callao",
+   "frase": "Inicio de operaciones del C5i en Lima y Callao con expansión a ciudades críticas.",
+   "origen": {
+    "tipo": "plan",
+    "pagina": 18,
+    "url": "https://img.lpderecho.pe/wp-content/uploads/2025/12/Fuerza-Popular-Plan-de-gobierno-LP-Derecho.pdf#page=18"
+   },
+   "estado": "vencida",
+   "empezo": "Sin dato",
+   "ahora": "Sin documentos públicos que muestren que ya funciona",
+   "meta": "Funcionando en los primeros 100 días, y en 24 regiones al 2031",
+   "texto": "El C5i es un centro que junta cámaras, llamadas y patrullas en un solo lugar. No hay que confundirlo con el C5 de la Municipalidad de Lima, que es otra obra.",
+   "fuentes": [
+    {
+     "nombre": "Infobae, 5 nov. 2026",
+     "url": "https://www.infobae.com/peru/2026/11/05/hay-una-gran-deuda-en-seguridad-ciudadana-los-planes-de-keiko-y-lo-que-se-hizo-en-los-100-primeros-dias/"
+    }
+   ],
+   "plazo": "5 de noviembre de 2026 (100 días)"
+  },
+  {
+   "id": "patrulleros",
+   "tema": "seguridad",
+   "titulo": "Financiar 1,000 patrulleros, 10,000 cámaras y 200 comisarías",
+   "frase": "Emisión de Decretos de Urgencia para financiar 1,000 patrulleros inteligentes, 10,000 cámaras interconectadas y modernización de 200 comisarías.",
+   "origen": {
+    "tipo": "plan",
+    "pagina": 19,
+    "url": "https://img.lpderecho.pe/wp-content/uploads/2025/12/Fuerza-Popular-Plan-de-gobierno-LP-Derecho.pdf#page=19"
+   },
+   "estado": "marcha",
+   "empezo": "Sin dato",
+   "ahora": "El ministro anunció la compra de 1,600 patrulleros el 7 de diciembre",
+   "meta": "Decretos emitidos en los primeros 100 días",
+   "texto": "La compra es, por ahora, una declaración del ministro del Interior: no encontramos el número del decreto ni cuándo se entregarán. Tampoco encontramos avances de las cámaras y las comisarías.",
+   "fuentes": [
+    {
+     "nombre": "EFE en Infobae, 7 dic. 2026",
+     "url": "https://www.infobae.com/america/agencias/2026/12/07/peru-construye-tres-escuelas-de-policias-con-una-inversion-de-33-millones-de-dolares/"
+    },
+    {
+     "nombre": "Infobae, 5 nov. 2026",
+     "url": "https://www.infobae.com/peru/2026/11/05/hay-una-gran-deuda-en-seguridad-ciudadana-los-planes-de-keiko-y-lo-que-se-hizo-en-los-100-primeros-dias/"
+    }
+   ],
+   "plazo": "5 de noviembre de 2026 (100 días). Llegó tarde"
+  },
+  {
+   "id": "anemia",
+   "tema": "salud",
+   "titulo": "Bajar la anemia infantil a 20%",
+   "frase": "Reducir la anemia infantil al 20%",
+   "origen": {
+    "tipo": "plan",
+    "pagina": 101,
+    "url": "https://img.lpderecho.pe/wp-content/uploads/2025/12/Fuerza-Popular-Plan-de-gobierno-LP-Derecho.pdf#page=101"
+   },
+   "estado": "medir",
+   "empezo": "En 2025: 43.4% o 34.9%, según la fuente",
+   "ahora": "La encuesta de 2026 aún no se publica",
+   "meta": "20% de los menores de 3 años",
+   "texto": "Circulan dos cifras de la misma encuesta y no pudimos confirmar en el INEI a qué se debe la diferencia. La presidenta usó 35% y prometió bajarla a la mitad (17.5%); el plan dice 20%.",
+   "fuentes": [
+    {
+     "nombre": "Infobae, encuesta ENDES 2025",
+     "url": "https://www.infobae.com/peru/2026/05/18/desnutricion-cronica-y-anemia-infantil-en-peru-cifras-estancadas-y-avances-minimos-segun-la-endes-2025/"
+    },
+    {
+     "nombre": "El Peruano, 10 nov. 2026",
+     "url": "https://elperuano.pe/noticia/308699-la-lucha-contra-la-anemia"
+    }
+   ],
+   "plazo": "2031"
+  },
+  {
+   "id": "desnutricion",
+   "tema": "salud",
+   "titulo": "Bajar a la mitad la desnutrición crónica infantil",
+   "frase": "reduciremos ambas cifras a la mitad, concentrando el esfuerzo en las poblaciones vulnerables",
+   "origen": {
+    "tipo": "mensaje",
+    "url": "https://andina.pe/agencia/noticia-lea-aqui-mensaje-a-nacion-de-presidenta-keiko-fujimori-higuchi-1085418.aspx"
+   },
+   "estado": "medir",
+   "empezo": "12.1% de los menores de 5 años en 2025",
+   "ahora": "La encuesta de 2026 aún no se publica",
+   "meta": "La mitad: cerca de 6%",
+   "texto": "La frase habla de dos cifras: la desnutrición crónica y la anemia. El mensaje no dijo para qué año.",
+   "fuentes": [
+    {
+     "nombre": "Infobae, encuesta ENDES 2025",
+     "url": "https://www.infobae.com/peru/2026/05/18/desnutricion-cronica-y-anemia-infantil-en-peru-cifras-estancadas-y-avances-minimos-segun-la-endes-2025/"
+    }
+   ],
+   "plazo": "Sin fecha"
+  },
+  {
+   "id": "telemedicina",
+   "tema": "salud",
+   "titulo": "Telemedicina en todas las postas y centros de salud",
+   "frase": "Garantizar telemedicina operativa en el 100% de centros del primer nivel",
+   "origen": {
+    "tipo": "plan",
+    "pagina": 101,
+    "url": "https://img.lpderecho.pe/wp-content/uploads/2025/12/Fuerza-Popular-Plan-de-gobierno-LP-Derecho.pdf#page=101"
+   },
+   "estado": "marcha",
+   "empezo": "No encontramos el porcentaje de partida",
+   "ahora": "300 establecimientos más desde el 28 de julio de 2026",
+   "meta": "100% de los centros del primer nivel",
+   "texto": "El dato es del balance de 100 días del Ministerio de Salud. El plan calcula más de 8,000 establecimientos de este tipo. Entrar a la red no garantiza que ya atiendan a distancia.",
+   "fuentes": [
+    {
+     "nombre": "ConsultorSalud, balance del Minsa",
+     "url": "https://consultorsalud.com/minsa-avances-transformacion-digital-en-salud/"
+    }
+   ],
+   "plazo": "2031"
+  },
+  {
+   "id": "pobreza-infantil",
+   "tema": "salud",
+   "titulo": "Bajar a la mitad la pobreza infantil",
+   "frase": "Reduciremos también la pobreza de los niños de 0 a 11 años de más del 22 % a la mitad",
+   "origen": {
+    "tipo": "mensaje",
+    "url": "https://andina.pe/agencia/noticia-lea-aqui-mensaje-a-nacion-de-presidenta-keiko-fujimori-higuchi-1085418.aspx"
+   },
+   "estado": "medir",
+   "empezo": "«Más del 22%», según el mensaje",
+   "ahora": "La cifra de 2026 aún no se publica",
+   "meta": "La mitad: cerca de 11%",
+   "texto": "No encontramos de dónde sale el 22%. Unicef y el INEI reportan 34.8% de pobreza en niñas, niños y adolescentes en 2025, un grupo de edad más amplio. El mensaje no dijo para qué año.",
+   "fuentes": [
+    {
+     "nombre": "Unicef Perú, 17 set. 2026",
+     "url": "https://www.unicef.org/peru/comunicados-prensa/unicef-e-inei-presentan-informe-y-plataforma-sobre-ninez-y-adolescencia"
+    }
+   ],
+   "plazo": "Sin fecha"
+  },
+  {
+   "id": "deficit",
+   "tema": "estado",
+   "titulo": "Bajar el déficit fiscal a 1% del PBI",
+   "frase": "Reducir el déficit fiscal a 1% del PBI",
+   "origen": {
+    "tipo": "plan",
+    "pagina": 24,
+    "url": "https://img.lpderecho.pe/wp-content/uploads/2025/12/Fuerza-Popular-Plan-de-gobierno-LP-Derecho.pdf#page=24"
+   },
+   "estado": "marcha",
+   "empezo": "1.3% en junio de 2026 (2.2% al cierre de 2025)",
+   "ahora": "0.9% en setiembre de 2026 (cifra preliminar)",
+   "meta": "1% del PBI",
+   "texto": "El déficit es lo que el Estado gasta por encima de lo que recibe. Ya venía bajando antes de este gobierno. La meta es para 2031, así que falta ver si se mantiene.",
+   "fuentes": [
+    {
+     "nombre": "Semana Económica, 16 oct. 2026",
+     "url": "https://semanaeconomica.com/economia-finanzas/macroeconomia/deficit-fiscal-cayo-a-09-del-pbi-en-septiembre-segun-cifras-preliminares-de-bcr"
+    },
+    {
+     "nombre": "Andina, 2 set. 2026",
+     "url": "https://andina.pe/agencia/noticia-bcr-deficit-fiscal-mantiene-tendencia-decreciente-y-se-situa-1-del-pbi-a-julio-2026-1090111.aspx"
+    }
+   ],
+   "plazo": "2031"
+  },
+  {
+   "id": "corrupcion",
+   "tema": "estado",
+   "titulo": "Bajar 30% lo que se pierde por corrupción",
+   "frase": "Reducir en 30% las pérdidas anuales por corrupción e inconducta funcional",
+   "origen": {
+    "tipo": "plan",
+    "pagina": 21,
+    "url": "https://img.lpderecho.pe/wp-content/uploads/2025/12/Fuerza-Popular-Plan-de-gobierno-LP-Derecho.pdf#page=21"
+   },
+   "estado": "medir",
+   "empezo": "S/ 24,268 millones en 2023",
+   "ahora": "Nadie publica esta cifra desde 2023",
+   "meta": "30% menos",
+   "texto": "La Contraloría confirmó a PerúCheck que no hay estimaciones posteriores a 2023. Si no se vuelve a calcular, esta promesa no se podrá comprobar.",
+   "fuentes": [
+    {
+     "nombre": "PerúCheck en El Búho, mar. 2026",
+     "url": "https://elbuho.pe/2026/03/el-estado-peruano-pierde-unos-s-24000-millones-en-corrupcion-como-afirmo-george-forsyth/"
+    }
+   ],
+   "plazo": "2031"
+  },
+  {
+   "id": "expediente",
+   "tema": "estado",
+   "titulo": "Expediente judicial electrónico en todo el país",
+   "frase": "Alcanzar cobertura nacional del Expediente Judicial Electrónico (EJE)",
+   "origen": {
+    "tipo": "plan",
+    "pagina": 28,
+    "url": "https://img.lpderecho.pe/wp-content/uploads/2025/12/Fuerza-Popular-Plan-de-gobierno-LP-Derecho.pdf#page=28"
+   },
+   "estado": "marcha",
+   "empezo": "Funcionaba en parte de los juzgados",
+   "ahora": "Aprobado para 676 juzgados laborales; el sistema penal va en 73%",
+   "meta": "Cobertura nacional y 30% menos de demora",
+   "texto": "Lo ejecuta el Poder Judicial, que es independiente del gobierno. El 73% es el avance del programa informático, no de los juzgados que ya lo usan.",
+   "fuentes": [
+    {
+     "nombre": "El Peruano, 26 set. 2026",
+     "url": "https://elperuano.pe/noticia/305544-pj-aprueba-implementar-expediente-judicial-electronico-en-especialidad-laboral"
+    },
+    {
+     "nombre": "Diario UNO, 30 dic. 2026",
+     "url": "https://diariouno.pe/2026/12/30/poder-judicial-presenta-avances-del-primer-sistema-de-expediente-electronico-en-materia-penal-del-peru/"
+    }
+   ],
+   "plazo": "2031"
+  },
+  {
+   "id": "informes",
+   "tema": "estado",
+   "titulo": "Informar cada seis meses cómo va el plan",
+   "frase": "Presentar informes semestrales a la ciudadanía y al Congreso sobre el cumplimiento de metas del plan de gobierno, acompañados de indicadores verificables y datos abiertos.",
+   "origen": {
+    "tipo": "plan",
+    "pagina": 144,
+    "url": "https://img.lpderecho.pe/wp-content/uploads/2025/12/Fuerza-Popular-Plan-de-gobierno-LP-Derecho.pdf#page=144"
+   },
+   "estado": "medir",
+   "empezo": "Compromiso nuevo",
+   "ahora": "El primer semestre termina el 28 de enero de 2027",
+   "meta": "Un informe cada seis meses, con datos abiertos",
+   "texto": "El plan no fija el día exacto. Revisaremos si el primer informe se publica después del 28 de enero.",
+   "fuentes": [
+    {
+     "nombre": "Plan de gobierno, página 144",
+     "url": "https://img.lpderecho.pe/wp-content/uploads/2025/12/Fuerza-Popular-Plan-de-gobierno-LP-Derecho.pdf#page=144"
+    }
+   ],
+   "plazo": "Desde el 28 de enero de 2027"
+  },
+  {
+   "id": "metro",
+   "tema": "obras",
+   "titulo": "Cuatro líneas de metro en Lima y tres en regiones",
+   "frase": "Poner operativos 4 metros de Lima y 3 regionales (Arequipa, Trujillo y Piura)",
+   "origen": {
+    "tipo": "plan",
+    "pagina": 66,
+    "url": "https://img.lpderecho.pe/wp-content/uploads/2025/12/Fuerza-Popular-Plan-de-gobierno-LP-Derecho.pdf#page=66"
+   },
+   "estado": "marcha",
+   "empezo": "Línea 1 completa y un tramo de la Línea 2",
+   "ahora": "Línea 2 y ramal de la Línea 4: 81.27% de avance en octubre de 2026",
+   "meta": "4 líneas en Lima y 3 en regiones",
+   "texto": "La Línea 2 empezó en gobiernos anteriores. No encontramos avances de obra de los metros de Arequipa, Trujillo y Piura.",
+   "fuentes": [
+    {
+     "nombre": "Revista Economía, con datos de Ositrán",
+     "url": "https://www.revistaeconomia.com/metro-lima-linea-2-avance/"
+    }
+   ],
+   "plazo": "2031"
+  },
+  {
+   "id": "titulos",
+   "tema": "obras",
+   "titulo": "Entregar un millón de títulos de propiedad digitales",
+   "frase": "Emitir 1 millón de títulos de propiedad digitales",
+   "origen": {
+    "tipo": "plan",
+    "pagina": 111,
+    "url": "https://img.lpderecho.pe/wp-content/uploads/2025/12/Fuerza-Popular-Plan-de-gobierno-LP-Derecho.pdf#page=111"
+   },
+   "estado": "medir",
+   "empezo": "Se cuenta desde cero",
+   "ahora": "Hay entregas, pero no encontramos un total",
+   "meta": "1,000,000 de títulos",
+   "texto": "Cofopri anuncia entregas por zonas, como 2,355 títulos en el norte en diciembre de 2026. No encontramos cuántos suma desde el 28 de julio ni cuántos son digitales.",
+   "fuentes": [
+    {
+     "nombre": "Infobae, 17 dic. 2026",
+     "url": "https://www.infobae.com/peru/2026/12/17/cofopri-entregara-2355-titulos-de-propiedad-en-el-norte-y-acelerara-la-formalizacion-de-viviendas-ante-los-riesgos-de-el-nino/"
+    }
+   ],
+   "plazo": "2031"
+  },
+  {
+   "id": "turistas",
+   "tema": "obras",
+   "titulo": "Llegar a 6 millones de turistas extranjeros",
+   "frase": "Aumentar a 6 millones los turistas internacionales",
+   "origen": {
+    "tipo": "plan",
+    "pagina": 70,
+    "url": "https://img.lpderecho.pe/wp-content/uploads/2025/12/Fuerza-Popular-Plan-de-gobierno-LP-Derecho.pdf#page=70"
+   },
+   "estado": "sinavance",
+   "empezo": "2.85 millones de enero a octubre de 2025",
+   "ahora": "2.84 millones de enero a octubre de 2026 (0.4% menos)",
+   "meta": "6 millones al año",
+   "texto": "La cifra casi no se movió, y la mayor parte del periodo es anterior a este gobierno. Sigue 22.6% por debajo de 2019, antes de la pandemia.",
+   "fuentes": [
+    {
+     "nombre": "Andina, con datos de Mincetur, 30 nov. 2026",
+     "url": "https://andina.pe/agencia/noticia-peru-recibio-284-millones-turistas-internacionales-entre-enero-y-octubre-este-ano-1101550.aspx"
+    }
+   ],
+   "plazo": "2031"
+  },
+  {
+   "id": "deforestacion",
+   "tema": "estado",
+   "titulo": "Bajar a la mitad la deforestación ilegal en la Amazonía",
+   "frase": "Reducir en 50% la deforestación ilegal en la Amazonía",
+   "origen": {
+    "tipo": "plan",
+    "pagina": 78,
+    "url": "https://img.lpderecho.pe/wp-content/uploads/2025/12/Fuerza-Popular-Plan-de-gobierno-LP-Derecho.pdf#page=78"
+   },
+   "estado": "medir",
+   "empezo": "Más de 126,000 hectáreas perdidas en 2025",
+   "ahora": "La cifra de 2026 aún no se publica",
+   "meta": "La mitad de la deforestación ilegal",
+   "texto": "La cifra de 2025 es toda la pérdida de bosque, legal e ilegal. No encontramos una cifra oficial solo de la ilegal, que es lo que promete el plan.",
+   "fuentes": [
+    {
+     "nombre": "FCDS Perú, con datos de Geobosques",
+     "url": "https://fcds.org.pe/wp-content/uploads/2026/10/Deforestacion-en-la-Amazonia-peruana.pdf"
+    }
+   ],
+   "plazo": "2031"
+  }
+ ]
+}
