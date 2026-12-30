@@ -34,6 +34,7 @@
   const pct = (a, b) => (b ? nf1.format((a / b) * 100) + "%" : "—");
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const clave = (s) => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z]/g, "");
+  const { contiene, crearIndice } = window.BUSCAR;
   const normal = (s) => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   const sello = (estado) =>
     estado === "oficial" ? '<span class="sello sello--oficial">Oficial</span>' : '<span class="sello sello--estimado">Estimado</span>';
@@ -798,7 +799,7 @@
 
   function pintarProyectos(grp) {
     const q = normal(EXP.q.trim());
-    let lista = grp.proyectos.filter((p) => (!EXP.dep || p[3] === EXP.dep) && (!q || normal(p[0] + " " + p[1] + " " + p[2]).includes(q)));
+    let lista = grp.proyectos.filter((p) => (!EXP.dep || p[3] === EXP.dep) && (!q || contiene(p[0] + " " + p[1] + " " + p[2], q)));
     if (EXP.orden === "lento") lista = lista.filter((p) => p[5] >= 100000).sort((a, b) => avance(a[6], a[5]) - avance(b[6], b[5]) || b[5] - a[5]);
     else if (EXP.orden === "paralizadas") lista = lista.filter((p) => OBRAS_CUI.has(p[0]));
     else if (EXP.orden === "sinavance") lista = lista.filter((p) => p[5] > 0 && p[6] === 0).sort((a, b) => b[5] - a[5]);
@@ -853,7 +854,7 @@
   function pintarListaObras() {
     const q = normal(OB.q.trim());
     const lista = OBRAS.obras.filter((o) => (!OB.dep || o.departamento === OB.dep) && (!OB.causal || o.causal === OB.causal) &&
-      (!q || normal(`${o.cui} ${o.nombre} ${o.entidad} ${o.distrito} ${o.provincia}`).includes(q)));
+      (!q || contiene(`${o.cui} ${o.nombre} ${o.entidad} ${o.distrito} ${o.provincia} ${o.departamento}`, q)));
     $("#obras-conteo").textContent = `${nf0.format(lista.length)} obras`;
     $("#lista-obras").innerHTML = lista.length ? lista.slice(0, OB.n).map((o) => `
       <article class="proyecto">
@@ -917,7 +918,7 @@
   function pintarListaEntidades() {
     const q = normal(EN.q.trim());
     const lista = ENT.entidades.filter((e) => (!EN.dep || e[4] === EN.dep) && (!EN.nivel || e[3] === EN.nivel) &&
-      (!q || normal(`${e[1]} ${e[2]} ${e[5]} ${e[6]}`).includes(q)));
+      (!q || contiene(`${e[1]} ${e[2]} ${e[4]} ${e[5]} ${e[6]}`, q)));
     $("#ent-conteo").textContent = `${nf0.format(lista.length)} entidades · ordenadas por presupuesto`;
     const max = Math.max(1, ...lista.slice(0, EN.n).map((e) => e[7]));
     $("#ent-lista").innerHTML = lista.length ? lista.slice(0, EN.n).map((e) => `
@@ -1016,7 +1017,7 @@
   }
   function pintarProyectosEntidad() {
     const q = normal(EN.pq.trim());
-    const lista = ordenarProyectos(entActual.proyectos.filter((p) => !q || normal(p[0] + " " + p[1]).includes(q)), EN.porden, 4, 5);
+    const lista = ordenarProyectos(entActual.proyectos.filter((p) => !q || contiene(p[0] + " " + p[1], q)), EN.porden, 4, 5);
     $("#ent-proyectos").innerHTML = lista.length ? lista.slice(0, EN.pn).map((p) => tarjetaProyecto(p[0], p[1], bonito(p[2]), p[4], p[5])).join("") : '<p class="vacio">No hay proyectos que coincidan.</p>';
     $("#ent-pmas").hidden = lista.length <= EN.pn;
     $("#ent-pmas").textContent = `Ver más (${nf0.format(lista.length - EN.pn)} restantes)`;
@@ -1044,7 +1045,7 @@
   }
   function pintarListaPartidas() {
     const q = normal(PA.q.trim());
-    const lista = PART.partidas.filter((p) => (!PA.gen || p[0] === PA.gen) && (!q || normal(p[1] + " " + p[0]).includes(q)));
+    const lista = PART.partidas.filter((p) => (!PA.gen || p[0] === PA.gen) && (!q || contiene(p[1] + " " + p[0], q)));
     const max = Math.max(1, ...lista.map((p) => p[3]));
     const NIV = { "GOBIERNO NACIONAL": "Gobierno nacional", "GOBIERNOS REGIONALES": "Regiones", "GOBIERNOS LOCALES": "Municipios" };
     $("#partidas-lista").innerHTML = lista.length ? lista.slice(0, PA.n).map(([g, e, pia, pim, dev, niv]) => filaHTML({
@@ -1121,7 +1122,7 @@
     const q = normal(CO.q.trim());
     if (!q && !CO.cat) { pintarContratos(); return; }
     const todos = await cargarListaContratos();
-    let lista = todos.filter((r) => (!CO.cat || r[7] === CO.cat) && (!q || normal(`${r[1]} ${r[2]} ${r[3]} ${r[5]}`).includes(q)));
+    let lista = todos.filter((r) => (!CO.cat || r[7] === CO.cat) && (!q || contiene(`${r[1]} ${r[2]} ${r[3]} ${r[5]}`, q)));
     lista = CO.orden === "fecha" ? lista.sort((a, b) => (b[0] > a[0] ? 1 : -1)) : lista.sort((a, b) => b[4] - a[4]);
     const suma = lista.reduce((a, r) => a + r[4], 0);
     $("#con-conteo").textContent = `${nf0.format(lista.length)} contratos · ${soles(suma)} en total`;
@@ -1138,7 +1139,7 @@
   // ---------- SUELDOS ----------
   function pintarSueldos(filtro = "") {
     const q = normal(filtro.trim());
-    const lista = D.sueldos.filter((s) => !q || normal(`${s.cargo} ${s.entidad} ${s.grupo}`).includes(q)).sort((a, b) => b.monto - a.monto);
+    const lista = D.sueldos.filter((s) => !q || contiene(`${s.cargo} ${s.entidad} ${s.grupo}`, q)).sort((a, b) => b.monto - a.monto);
     const max = Math.max(...D.sueldos.map((s) => s.monto));
     $("#lista-sueldos").innerHTML = lista.length
       ? lista.map((s) => {
@@ -1368,7 +1369,7 @@
   function pintarListaVisitas() {
     const q = normal($("#buscar-visitas").value.trim());
     const base = modoVisitas === "presidencia" ? VIS.presidencia : VIS.recientes;
-    const lista = base.filter((f) => !q || normal(f.join(" ")).includes(q));
+    const lista = base.filter((f) => !q || contiene(f.join(" "), q));
     $("#t-visitas-pres").textContent = modoVisitas === "presidencia" ? "Reuniones con la Presidencia de la República" : "Todas las visitas de los últimos 14 días";
     $("#lista-visitas").innerHTML = lista.length ? lista.slice(0, mostrarN).map((f) => {
       const [fecha, visitante, entidad, motivo, funcionario, cargo, ing, sal, obs] = f;
@@ -1450,7 +1451,7 @@
         <td>${nf0.format(e.personas)}</td><td>${corto(e.planilla / 1e6)}</td><td>${soles(e.mediana)}</td><td>${soles(e.maximo)}</td></tr>`).join("") + "</tbody>";
     $$("#tabla-entidades [data-ent]").forEach((b) => b.addEventListener("click", () => {
       activarTab("sueldos:planilla");
-      abrirPlanilla(+b.dataset.ent);
+      $("#buscar-planilla").value = ""; abrirPlanilla(+b.dataset.ent);
       $("#planillas-card").scrollIntoView({ behavior: SUAVE(), block: "start" });
     }));
     $("#tabla-mas").hidden = filas.length <= PL.n;
@@ -1461,7 +1462,7 @@
     const q = normal(PL.q.trim());
     const box = $("#combo-entidades");
     if (!q) { box.hidden = true; $("#buscar-entidad-planilla").setAttribute("aria-expanded", "false"); return; }
-    const lista = entidadesFiltradas().filter((e) => normal(e.nombre + " " + (e.departamento || "")).includes(q)).slice(0, 12);
+    const lista = entidadesFiltradas().filter((e) => contiene(e.nombre + " " + (e.departamento || ""), q)).slice(0, 12);
     box.innerHTML = lista.length ? lista.map((e) => `<button type="button" role="option" class="combo__op" data-cent="${e.id}">
         <span>${esc(propio(e.nombre))}</span><small>${esc(GRUPOS_P.find((g) => g[0] === grupoDe(e))[1])}${e.departamento ? " · " + esc(propio(e.departamento)) : ""} · ${nf0.format(e.personas)} personas</small></button>`).join("")
       : '<p class="vacio">No encontramos esa entidad con los filtros elegidos.</p>';
@@ -1469,7 +1470,7 @@
     $("#buscar-entidad-planilla").setAttribute("aria-expanded", "true");
     $$("#combo-entidades [data-cent]").forEach((b) => b.addEventListener("click", () => {
       box.hidden = true; $("#buscar-entidad-planilla").value = ""; PL.q = "";
-      abrirPlanilla(+b.dataset.cent);
+      $("#buscar-planilla").value = ""; abrirPlanilla(+b.dataset.cent);
     }));
   }
 
@@ -1496,7 +1497,7 @@
   function pintarListaPlanilla(e) {
     e = e || SUE.entidades.find((x) => x.id === planilla.id);
     const q = normal($("#buscar-planilla").value.trim());
-    const lista = planilla.personas.filter((p) => !q || normal(p[0] + " " + p[1] + " " + p[2]).includes(q));
+    const lista = planilla.personas.filter((p) => !q || contiene(p[0] + " " + p[1] + " " + p[2], q));
     const max = planilla.personas.length ? planilla.personas[0][6] : 1;
     $("#lista-planilla").innerHTML = lista.length ? lista.slice(0, mostrarP).map(([nombre, cargo, dep, reg, rem, otros, total]) => `
       <div class="persona">
@@ -1568,7 +1569,7 @@
     const q = normal($("#buscar-leyes").value.trim());
     const est = $("#sel-estado").value;
     const lista = PROY.proyectos.filter((p) => (!pCamara || p.camara === pCamara) && (!est || p.estado === est) &&
-      (!q || normal(`${p.numero} ${p.titulo} ${p.autores.join(" ")} ${p.proponente}`).includes(q)));
+      (!q || contiene(`${p.numero} ${p.titulo} ${p.autores.join(" ")} ${p.proponente}`, q)));
     $("#leyes-conteo").textContent = `${nf0.format(lista.length)} proyecto${lista.length === 1 ? "" : "s"}`;
     $("#lista-leyes").innerHTML = lista.length ? lista.slice(0, mostrarL).map((p) => `
       <article class="ley">
@@ -1730,7 +1731,7 @@
   }
   function pintarListaControl() {
     const q = normal(CT.q.trim());
-    const lista = CTRL.informes.filter((r) => (!CT.solo || r[7] > 0) && (!CT.dep || r[2] === CT.dep) && (!q || normal(`${r[1]} ${r[3]} ${r[4]} ${r[5]} ${r[9]}`).includes(q)));
+    const lista = CTRL.informes.filter((r) => (!CT.solo || r[7] > 0) && (!CT.dep || r[2] === CT.dep) && (!q || contiene(`${r[1]} ${r[3]} ${r[4]} ${r[5]} ${r[9]}`, q)));
     $("#control-conteo").textContent = `${nf0.format(lista.length)} informes`;
     $("#control-lista").innerHTML = lista.slice(0, CT.n).map(tarjetaInforme).join("") || '<p class="vacio">No hay informes que coincidan.</p>';
     $("#control-mas").hidden = lista.length <= CT.n;
@@ -1818,7 +1819,7 @@
   }
   function pintarListaViajes() {
     const q = normal(VJ.q.trim());
-    let lista = VIA.viajes.filter((v) => (!VJ.tipo || v[10] === VJ.tipo) && (!q || normal(`${v[1]} ${v[2]} ${v[3]} ${v[6]}`).includes(q)));
+    let lista = VIA.viajes.filter((v) => (!VJ.tipo || v[10] === VJ.tipo) && (!q || contiene(`${v[1]} ${v[2]} ${v[3]} ${v[6]}`, q)));
     if (VJ.orden === "fecha") lista = [...lista].sort((a, b) => (b[4].split("/").reverse().join("") > a[4].split("/").reverse().join("") ? 1 : -1));
     $("#viajes-conteo").textContent = `${nf0.format(lista.length)} viajes · ${soles(lista.reduce((a, v) => a + v[9], 0))}`;
     $("#viajes-lista").innerHTML = lista.slice(0, VJ.n).map((v) => `<article class="proyecto">
@@ -1998,7 +1999,7 @@
     await prepararEntidades();
     const q = normal(ev.target.value.trim()), box = $("#dist-combo");
     if (q.length < 2) { box.hidden = true; return; }
-    const lista = distritosLista().filter((e) => normal(`${e[6]} ${e[5]} ${e[4]}`).includes(q)).sort((a, b) => (normal(a[6]).startsWith(q) ? -1 : 1) - (normal(b[6]).startsWith(q) ? -1 : 1) || b[7] - a[7]).slice(0, 10);
+    const lista = distritosLista().filter((e) => contiene(`${e[6]} ${e[5]} ${e[4]}`, q)).sort((a, b) => (normal(a[6]).startsWith(q) ? -1 : 1) - (normal(b[6]).startsWith(q) ? -1 : 1) || b[7] - a[7]).slice(0, 10);
     box.innerHTML = lista.length ? lista.map((e) => `<button type="button" class="combo__op" data-dub="${e[11]}"><span>${esc(propio(e[6]))}</span><small>${esc(propio(e[5]))}, ${esc(propio(e[4]))} · ${esc(propio(e[1]))}</small></button>`).join("") : '<p class="vacio">No encontramos ese distrito.</p>';
     box.hidden = false;
     $$("#dist-combo [data-dub]").forEach((b) => b.addEventListener("click", () => { box.hidden = true; ev.target.value = ""; abrirDistrito(b.dataset.dub); }));
@@ -2460,7 +2461,7 @@
       if (p.get("c") && p.get("c") !== camara) { const b = $(`[data-camara="${p.get("c")}"]`); if (b) b.click(); }
       if (q) { $("#buscar-congreso").value = q; pintarListaCongreso(); }
     }
-    if (v.id === "sueldos" && SUE && p.get("ent")) { activarTab("sueldos:planilla"); abrirPlanilla(+p.get("ent")); }
+    if (v.id === "sueldos" && SUE && p.get("ent")) { activarTab("sueldos:planilla"); $("#buscar-planilla").value = p.get("n") || ""; abrirPlanilla(+p.get("ent")); }
     if (v.id === "control") pintarControl().then(() => { if (q && CTRL) { CT.q = q; $("#control-q").value = q; pintarListaControl(); } });
     if (v.id === "ficha") pintarFicha(p);
     if (v.id === "viajes") pintarViajes().then(() => { if (q && VIA && VIA.viajes) { VJ.q = q; $("#viajes-q").value = q; pintarListaViajes(); } });
@@ -2481,7 +2482,49 @@
     ["Programas sociales", "#programas", "programas sociales juntos pension 65"], ["Deuda pública", "#deuda", "deuda publica prestamos bonos"],
     ["Viajes de funcionarios", "#viajes", "viajes viaticos pasajes funcionarios"], ["Señales de alerta en contratos", "#contratos?t=alertas", "alertas banderas rojas postor unico contratacion directa"]
   ];
-  let tBus;
+  let tBus, buscarEn = null;
+  // Orden de importancia de los cargos, para que "presidente" muestre primero a quien preside el país
+  const rangoCargo = (c) => (/^president\w+ de la republica/.test(c) ? 9 : /^president\w+ del consejo de ministros/.test(c) ? 8 : /^ministr/.test(c) ? 7 : /^gobernador\w* regional/.test(c) ? 6 : /^alcalde/.test(c) ? 5 : 0);
+  function armarIndice() {
+    const it = [], pon = (grupo, nombre, contexto, titulo, sub, href, base) => it.push({ grupo, nombre, contexto, titulo, sub, href, base: base || 0, propio: ["personas", "distritos"].includes(grupo) });
+    if (SUE) {
+      const vistos = new Set();
+      SUE.entidades.filter((e) => !/CONCEPTUALIZACION/.test(e.nombre)).forEach((e) => { // esa es una entidad de prueba del portal oficial
+        (e.top || []).forEach(([nombre, cargo, monto]) => {
+          if (vistos.has(nombre)) return;
+          vistos.add(nombre);
+          const c = normal(cargo), rango = rangoCargo(c);
+          pon("personas", nombre, `${cargo} ${e.nombre} ${e.departamento || ""} sueldo${rango === 8 ? " premier primer ministro" : ""}`, propio(nombre),
+            `${propio(cargo)} · ${propio(e.nombre)} · ${soles(monto)} en la planilla de ${periodoTexto(e.periodo)}`, `#sueldos?ent=${e.id}&n=${encodeURIComponent(nombre)}`, rango);
+        });
+        pon("planillas", e.nombre, `${e.departamento || ""} sueldo planilla trabajadores`, propio(e.nombre), `${nf0.format(e.personas)} personas · sueldo del medio ${soles(e.mediana)}`, `#sueldos?ent=${e.id}`);
+      });
+    }
+    if (CONG) for (const c of ["senado", "diputados"]) {
+      const cam = CONG.camaras[c], cargo = c === "senado" ? "senador" : "diputado";
+      cam.miembros.forEach((m) => {
+        const f = (cam.integrantes || []).find((x) => x.clave === clave(m.nombre));
+        pon("personas", f ? `${f.nombres} ${f.apellidos}` : m.nombre, `${cargo} congresista congreso ${c} ${f ? `${f.bancada} ${f.distrito}` : m.bancada || ""}`, f ? `${f.nombres} ${f.apellidos}` : m.nombre,
+          [c === "senado" ? "Senado" : "Cámara de Diputados", f && f.bancada, m.sesiones ? `asistió a ${m.presente} de ${m.sesiones} sesiones` : ""].filter(Boolean).join(" · "), enlaceCongresista(c, m.nombre), 2);
+      });
+    }
+    if (ENT) {
+      distritosLista().forEach((e) => pon("distritos", e[6], `${e[5]} ${e[4]} distrito municipalidad alcalde`, propio(e[6]), `${propio(e[5])}, ${propio(e[4])} · ficha del distrito y mapa`, `#distrito?u=${e[11]}`, 4));
+      ENT.entidades.forEach((e) => pon("entidades", e[1], `${e[5]} ${e[6]} ${e[4]}`, propio(e[1]), `${propio(e[6])}, ${propio(e[4])} · ${corto(e[7] / 1e6)}`, `#entidades?id=${encodeURIComponent(e[0])}`, (e[3] === "GOBIERNOS LOCALES" ? 3 : 0) + Math.min(1, e[7] / 1e10)));
+    }
+    SECCIONES.forEach(([t, h, k]) => pon("secciones", t, k, t, "", h, 1));
+    D.sueldos.forEach((s) => pon("cargos", s.cargo.replace(/\(\w+\)/g, "") + (/^Senador/.test(s.cargo) ? " congresista" : ""), `${s.entidad} ${s.grupo} sueldo`, s.cargo, `${soles(s.monto)} al mes${s.estado === "estimado" ? " (estimado)" : ""}`, "#sueldos", /2021/.test(s.cargo) ? 0 : 5));
+    if (CON) CON.topProveedores.forEach((x) => pon("empresas", x[1], `${x[0]} empresa proveedor`, propio(x[1]), `${corto(x[2] / 1e6)} en ${nf0.format(x[3])} contratos`, `#contratos?q=${encodeURIComponent(x[1])}`));
+    if (OBRAS) OBRAS.obras.forEach((o) => pon("obras", `${o.distrito} ${o.provincia} ${o.departamento}`, `${o.cui} ${o.nombre} ${o.entidad} obra paralizada`, fraseL(o.nombre).slice(0, 90), `${propio(o.distrito)}, ${propio(o.departamento)} · ${nf0.format(o.avance)}% de avance`, `#obras?q=${o.cui}`));
+    if (PROY) PROY.proyectos.forEach((x) => pon("leyes", x.titulo, `${x.numero} ${x.autores.join(" ")} ley proyecto`, fraseL(x.titulo).slice(0, 90), `${x.numero} · ${fraseL(x.estado)}`, `#leyes?q=${x.numero}`));
+    if (PART) PART.partidas.forEach((x) => pon("partidas", x[1], "", bonito(x[1]), `${corto(x[3] / 1e6)} en todo el Estado`, `#gastos-partidas?q=${encodeURIComponent(x[1])}`));
+    return crearIndice(it);
+  }
+  // [clave, título, cuántos se muestran, sección donde está el resto y cómo filtra]
+  const GRUPOS_RES = [
+    ["personas", "Personas", 5], ["distritos", "Distritos", 3], ["cargos", "Sueldos por cargo", 3], ["secciones", "Secciones", 3], ["entidades", "Entidades: cuánto gastan", 5, "entidades"],
+    ["planillas", "Sueldos: planillas", 4], ["empresas", "Contratos: empresas", 3, "contratos"], ["obras", "Obras paralizadas", 4, "obras"], ["leyes", "Proyectos de ley", 4, "leyes"], ["partidas", "¿Qué se compra?", 3]
+  ];
   async function buscarTodo(texto) {
     const q = normal(texto.trim());
     const box = $("#busqueda-resultados");
@@ -2490,37 +2533,24 @@
     await Promise.all([ENT ? null : prepararEntidades(), asegurar(...Object.keys(FUENTES))]);
     todoListo = true;
     if (normal($("#busqueda-global").value.trim()) !== q) return; // el texto cambió mientras se cargaba
-    const hay = (s) => normal(s).includes(q);
-    const grupos = [];
-    const add = (titulo, items, verTodo) => { if (items.length) grupos.push({ titulo, items, verTodo }); };
-    const enc = encodeURIComponent(texto.trim());
-    add("Secciones", SECCIONES.filter(([t, , k]) => hay(t + " " + k)).slice(0, 3).map(([t, h]) => [t, "", h]));
-    // Primero las que tienen la palabra en el nombre (municipalidades primero), luego las ubicadas en ese lugar
-    const puntaje = (e) => (hay(e[1]) ? (e[3] === "GOBIERNOS LOCALES" ? 3 : 2) : hay(`${e[5]} ${e[6]}`) ? 1 : 0);
-    if (ENT) add("Entidades: cuánto gastan", ENT.entidades.map((e) => [puntaje(e), e]).filter(([s]) => s > 0)
-      .sort((a, b) => b[0] - a[0] || b[1][7] - a[1][7]).slice(0, 5).map(([, e]) => e)
-      .map((e) => [propio(e[1]), `${propio(e[6])}, ${propio(e[4])} · ${corto(e[7] / 1e6)}`, `#entidades?id=${encodeURIComponent(e[0])}`]), `#entidades?q=${enc}`);
-    if (ENT) add("Distritos", distritosLista().filter((e) => hay(e[6])).sort((a, b) => (normal(a[6]) === q ? -1 : 1) - (normal(b[6]) === q ? -1 : 1)).slice(0, 3)
-      .map((e) => [propio(e[6]), `${propio(e[5])}, ${propio(e[4])} · ficha del distrito y mapa`, `#distrito?u=${e[11]}`]));
-    if (SUE) add("Sueldos: planillas", SUE.entidades.filter((e) => hay(`${e.nombre} ${e.departamento || ""}`)).slice(0, 4)
-      .map((e) => [propio(e.nombre), `${nf0.format(e.personas)} personas · sueldo del medio ${soles(e.mediana)}`, `#sueldos?ent=${e.id}`]));
-    if (CON) add("Contratos: empresas", CON.topProveedores.filter((r) => hay(`${r[1]} ${r[0]}`)).slice(0, 3)
-      .map((r) => [propio(r[1]), `${corto(r[2] / 1e6)} en ${nf0.format(r[3])} contratos`, `#contratos?q=${encodeURIComponent(r[1])}`]), `#contratos?q=${enc}`);
-    if (OBRAS) add("Obras paralizadas", OBRAS.obras.filter((o) => hay(`${o.cui} ${o.nombre} ${o.distrito} ${o.provincia} ${o.entidad}`)).slice(0, 4)
-      .map((o) => [fraseL(o.nombre).slice(0, 90), `${propio(o.distrito)}, ${propio(o.departamento)} · ${nf0.format(o.avance)}% de avance`, `#obras?q=${o.cui}`]), `#obras?q=${enc}`);
-    if (PROY) add("Proyectos de ley", PROY.proyectos.filter((x) => hay(`${x.numero} ${x.titulo} ${x.autores.join(" ")}`)).slice(0, 4)
-      .map((x) => [fraseL(x.titulo).slice(0, 90), `${x.numero} · ${fraseL(x.estado)}`, `#leyes?q=${x.numero}`]), `#leyes?q=${enc}`);
-    if (CONG) {
-      const m = [];
-      for (const c of ["senado", "diputados"]) CONG.camaras[c].miembros.filter((x) => hay(x.nombre)).forEach((x) => m.push([x.nombre, `${c === "senado" ? "Senado" : "Diputados"} · asistió a ${x.presente} de ${x.sesiones} sesiones`, `${enlaceCongresista(c, x.nombre)}`]));
-      add("Congresistas", m.slice(0, 4));
-    }
-    if (PART) add("¿Qué se compra?", PART.partidas.filter((x) => hay(x[1])).slice(0, 3).map((x) => [bonito(x[1]), `${corto(x[3] / 1e6)} en todo el Estado`, `#gastos-partidas?q=${encodeURIComponent(x[1])}`]));
+    buscarEn = buscarEn || armarIndice();
+    const { items, corregido, parcial } = buscarEn(texto);
+    // La sección de destino ya es "obras" o "leyes": esas palabras sobran en su filtro
+    const enc = encodeURIComponent((corregido || texto.trim()).replace(/(^|\s)(obras?|paralizad[ao]s?|ley(es)?|proyectos?|empresas?|proveedor(es)?)(?=\s|$)/gi, " ").trim());
+    // Si preguntan por un alcalde, primero la persona; y si no la tenemos, se dice
+    const porAlcalde = /\balcald/.test(normal(corregido || texto));
+    const hayAlcalde = porAlcalde && items.some((x) => x.grupo === "personas");
+    const grupos = GRUPOS_RES.map(([k, titulo, n, sec], i) => {
+      const suyos = items.filter((x) => x.grupo === k);
+      return { titulo, i, nota: suyos.length ? suyos[0].nota : 0, items: suyos.slice(0, n), verTodo: sec && !parcial && (suyos.length > n || (sec === "contratos" && suyos.length)) ? `#${sec}?q=${enc}` : "" };
+    }).filter((g) => g.items.length).sort((a, b) => (hayAlcalde ? (a.i === 0 ? -1 : b.i === 0 ? 1 : 0) : 0) || b.nota - a.nota || a.i - b.i);
+    const aviso = corregido ? `Mostrando resultados de <strong>${esc(corregido)}</strong>.` : parcial ? "No hay nada con todas esas palabras. Esto es lo más parecido:"
+      : porAlcalde && !hayAlcalde ? "El nombre del alcalde o alcaldesa no figura en los datos que tenemos. Esto es lo que hay de su municipalidad:" : "";
     box.hidden = false;
-    box.innerHTML = grupos.length ? grupos.map((g) => `<div class="res-grupo"><p class="res-grupo__t">${esc(g.titulo)}</p>
-      ${g.items.map(([t, s, h]) => `<a class="res" href="${h}"><span>${esc(t)}</span>${s ? `<small>${esc(s)}</small>` : ""}</a>`).join("")}
+    box.innerHTML = grupos.length ? (aviso ? `<p class="res-aviso">${aviso}</p>` : "") + grupos.map((g) => `<div class="res-grupo"><p class="res-grupo__t">${esc(g.titulo)}</p>
+      ${g.items.map((x) => `<a class="res" href="${x.href}"><span>${esc(x.titulo)}</span>${x.sub ? `<small>${esc(x.sub)}</small>` : ""}</a>`).join("")}
       ${g.verTodo ? `<a class="res res--todo" href="${g.verTodo}">Ver todos los resultados en esta sección →</a>` : ""}</div>`).join("")
-      : `<p class="vacio">No encontramos "${esc(texto)}". Prueba con el nombre de tu distrito o de una empresa.</p>`;
+      : `<p class="vacio">No encontramos "${esc(texto)}". Prueba con el nombre de tu distrito, de una autoridad o de una empresa.</p>`;
   }
   $("#busqueda-global").addEventListener("input", (ev) => { clearTimeout(tBus); tBus = setTimeout(() => buscarTodo(ev.target.value), 200); });
   $$("#busqueda-ejemplos [data-ej]").forEach((b) => b.addEventListener("click", () => { $("#busqueda-global").value = b.dataset.ej; buscarTodo(b.dataset.ej); }));
